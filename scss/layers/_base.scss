@@ -13,6 +13,7 @@
     font-family: var(--font-body);
     font-size: 1rem;
     line-height: 1.6;
+    overflow-wrap: break-word; // довгі слова переносяться, а не виходять за межі
   }
 
   main {
