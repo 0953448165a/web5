@@ -33,67 +33,117 @@
     </nav>
     <h1 id="edit-title">Редагування: Лабрадор-ретривер</h1>
     <form class="form" id="breed-edit-form" action="admin.html" method="get" aria-labelledby="edit-title">
-      <input type="hidden" name="id" value="1">
+      <input type="hidden" name="id" id="breed-id" value="">
       <fieldset class="form__group">
         <legend class="form__legend">Основні дані</legend>
         <div class="form__row">
           <label class="form__label" for="breed-title">Назва породи</label>
-          <input class="form__field" id="breed-title" name="title" type="text" required minlength="2" maxlength="60" autocomplete="off" value="Лабрадор-ретривер">
+          <input class="form__field" id="breed-title" name="title" type="text" required minlength="2" maxlength="60" autocomplete="off" aria-describedby="breed-title-hint breed-title-error">
+          <p class="form__hint" id="breed-title-hint">Від 2 до 60 символів; назва має бути унікальною в каталозі.</p>
+          <p class="form__error" id="breed-title-error"></p>
         </div>
         <div class="form__row">
           <label class="form__label" for="breed-code">Код породи</label>
-          <input class="form__field" id="breed-code" name="code" type="text" required pattern="[A-Z]{2}-[0-9]{3}" maxlength="6" autocomplete="off" aria-describedby="breed-code-hint" value="DG-001">
+          <input class="form__field" id="breed-code" name="code" type="text" required pattern="[A-Z]{2}-[0-9]{3}" maxlength="6" autocomplete="off" data-pattern-message="Код — дві великі латинські літери, дефіс і три цифри, наприклад DG-014" aria-describedby="breed-code-hint breed-code-error">
           <p class="form__hint" id="breed-code-hint">Формат: дві великі латинські літери, дефіс і три цифри, наприклад DG-014.</p>
+          <p class="form__error" id="breed-code-error"></p>
         </div>
         <div class="form__row">
           <label class="form__label" for="breed-category">Категорія</label>
-          <select class="form__field" id="breed-category" name="category" required>
-          <option value="">Оберіть категорію</option>
-          <option value="dogs" selected>Собаки</option>
-          <option value="cats">Коти</option>
-          <option value="rabbits">Кролики</option>
-          <option value="other">Інше</option>
+          <select class="form__field" id="breed-category" name="category" required aria-describedby="breed-category-error">
+            <option value="">Оберіть категорію</option>
+            <option value="dogs">Собаки</option>
+            <option value="cats">Коти</option>
+            <option value="rabbits">Кролики</option>
+            <option value="other">Інше</option>
           </select>
+          <p class="form__error" id="breed-category-error"></p>
         </div>
         <div class="form__row">
-          <label class="form__label" for="breed-size">Розмірна група</label>
-          <select class="form__field" id="breed-size" name="sizeGroup" required>
-          <option value="">Оберіть групу</option>
-          <option value="small">Мала</option>
-          <option value="medium">Середня</option>
-          <option value="large" selected>Велика</option>
+          <label class="form__label" for="breed-sizeGroup">Розмірна група</label>
+          <select class="form__field" id="breed-sizeGroup" name="sizeGroup" required aria-describedby="breed-sizeGroup-error">
+            <option value="">Оберіть групу</option>
+            <option value="small">Мала</option>
+            <option value="medium">Середня</option>
+            <option value="large">Велика</option>
           </select>
+          <p class="form__error" id="breed-sizeGroup-error"></p>
         </div>
         <div class="form__row">
           <label class="form__label" for="breed-weight">Середня вага, кг</label>
-          <input class="form__field" id="breed-weight" name="weight" type="number" required min="0.1" max="100" step="0.1" inputmode="decimal" aria-describedby="breed-weight-hint" value="29.0">
+          <input class="form__field" id="breed-weight" name="weight" type="number" required min="0.1" max="100" step="0.1" inputmode="decimal" aria-describedby="breed-weight-hint breed-weight-error">
           <p class="form__hint" id="breed-weight-hint">Число від 0,1 до 100 з кроком 0,1 кг.</p>
+          <p class="form__error" id="breed-weight-error"></p>
         </div>
         <div class="form__row">
-          <label class="form__label" for="breed-added">Дата додавання</label>
-          <input class="form__field" id="breed-added" name="addedAt" type="date" required min="2024-01-01" max="2027-12-31" aria-describedby="breed-added-hint" value="2024-03-12">
-          <p class="form__hint" id="breed-added-hint">Дата від 2024-01-01 до 2027-12-31.</p>
+          <label class="form__label" for="breed-lifespanMin">Тривалість життя від, років</label>
+          <input class="form__field" id="breed-lifespanMin" name="lifespanMin" type="number" required min="5" max="25" step="1" inputmode="numeric" aria-describedby="breed-lifespanMin-hint breed-lifespanMin-error">
+          <p class="form__hint" id="breed-lifespanMin-hint">Ціле число від 5 до 25.</p>
+          <p class="form__error" id="breed-lifespanMin-error"></p>
+        </div>
+        <div class="form__row">
+          <label class="form__label" for="breed-lifespanMax">Тривалість життя до, років</label>
+          <input class="form__field" id="breed-lifespanMax" name="lifespanMax" type="number" required min="5" max="25" step="1" inputmode="numeric" aria-describedby="breed-lifespanMax-hint breed-lifespanMax-error">
+          <p class="form__hint" id="breed-lifespanMax-hint">Ціле число від 5 до 25, не менше за мінімальну тривалість.</p>
+          <p class="form__error" id="breed-lifespanMax-error"></p>
+        </div>
+        <div class="form__row">
+          <label class="form__label" for="breed-price">Орієнтовна ціна, грн</label>
+          <input class="form__field" id="breed-price" name="price" type="number" required min="100" max="500000" step="1" inputmode="numeric" aria-describedby="breed-price-hint breed-price-error">
+          <p class="form__hint" id="breed-price-hint">Ціле число від 100 до 500 000 грн.</p>
+          <p class="form__error" id="breed-price-error"></p>
+        </div>
+        <div class="form__row">
+          <label class="form__label" for="breed-addedAt">Дата додавання</label>
+          <input class="form__field" id="breed-addedAt" name="addedAt" type="date" required min="2024-01-01" max="2027-12-31" aria-describedby="breed-addedAt-hint breed-addedAt-error">
+          <p class="form__hint" id="breed-addedAt-hint">Від 2024-01-01 до сьогодні.</p>
+          <p class="form__error" id="breed-addedAt-error"></p>
         </div>
       </fieldset>
       <fieldset class="form__group">
         <legend class="form__legend">Опис і стан</legend>
         <div class="form__row">
           <label class="form__label" for="breed-image">Зображення</label>
-          <input class="form__field" id="breed-image" name="image" type="file" accept=".svg,.webp,.png,image/svg+xml,image/webp,image/png" aria-describedby="breed-image-hint">
-          <p class="form__hint" id="breed-image-hint">Файл SVG, WebP або PNG. Поле не обов’язкове.</p>
+          <input class="form__field" id="breed-image" name="image" type="file" accept=".svg,.webp,.png,.jpg,image/svg+xml,image/webp,image/png,image/jpeg" aria-describedby="breed-image-hint breed-image-error">
+          <p class="form__hint" id="breed-image-hint">Файл SVG, WebP, PNG або JPG. Поле не обов’язкове.</p>
+          <p class="form__error" id="breed-image-error"></p>
+        </div>
+        <div class="form__row">
+          <label class="form__label" for="breed-imageAlt">Опис зображення (alt)</label>
+          <input class="form__field" id="breed-imageAlt" name="imageAlt" type="text" maxlength="120" autocomplete="off" aria-describedby="breed-imageAlt-hint breed-imageAlt-error">
+          <p class="form__hint" id="breed-imageAlt-hint">Що зображено на фото: 5–120 символів. Необов’язково.</p>
+          <p class="form__error" id="breed-imageAlt-error"></p>
+        </div>
+        <div class="form__row">
+          <label class="form__label" for="breed-temperament">Коротко про характер</label>
+          <input class="form__field" id="breed-temperament" name="temperament" type="text" required maxlength="200" autocomplete="off" aria-describedby="breed-temperament-hint breed-temperament-error">
+          <p class="form__hint" id="breed-temperament-hint">Від 10 до 200 символів; показується в картці каталогу.</p>
+          <p class="form__error" id="breed-temperament-error"></p>
         </div>
         <div class="form__row">
           <label class="form__label" for="breed-description">Опис</label>
-          <textarea class="form__field" id="breed-description" name="description" rows="4" cols="40" maxlength="500" aria-describedby="breed-description-hint">Дружелюбна активна порода середнього та великого розміру. Добре вчиться, потребує щоденних прогулянок.</textarea>
-          <p class="form__hint" id="breed-description-hint">Не більше 500 символів.</p>
+          <textarea class="form__field" id="breed-description" name="description" rows="4" cols="40" maxlength="500" aria-describedby="breed-description-hint breed-description-error"></textarea>
+          <p class="form__hint" id="breed-description-hint">Необов’язково; якщо заповнюєте — від 20 до 500 символів.</p>
+          <p class="form__error" id="breed-description-error"></p>
         </div>
         <div class="form__row form__row--check">
-          <input id="breed-apartment" name="apartmentFriendly" type="checkbox" value="yes" checked>
-          <label class="form__label form__label--inline" for="breed-apartment">Підходить для утримання в квартирі</label>
+          <input id="breed-apartmentFriendly" name="apartmentFriendly" type="checkbox" value="yes" aria-describedby="breed-apartmentFriendly-error">
+          <label class="form__label form__label--inline" for="breed-apartmentFriendly">Підходить для утримання в квартирі</label>
+          <p class="form__error" id="breed-apartmentFriendly-error"></p>
+        </div>
+        <div class="form__row form__row--check">
+          <input id="breed-hypoallergenic" name="hypoallergenic" type="checkbox" value="yes" aria-describedby="breed-hypoallergenic-error">
+          <label class="form__label form__label--inline" for="breed-hypoallergenic">Гіпоалергенна порода</label>
+          <p class="form__error" id="breed-hypoallergenic-error"></p>
+        </div>
+        <div class="form__row form__row--check">
+          <input id="breed-available" name="available" type="checkbox" value="yes" aria-describedby="breed-available-error">
+          <label class="form__label form__label--inline" for="breed-available">Є молодняк у розплідниках-партнерах</label>
+          <p class="form__error" id="breed-available-error"></p>
         </div>
       </fieldset>
       <p class="form__wide">
-        <img class="form__preview" src="images/dog.svg" alt="Поточне зображення породи" width="200" height="150">
+        <img class="form__preview" id="breed-current-image" src="images/dog.svg" alt="Поточне зображення породи" width="200" height="150">
       </p>
       <div class="form__actions">
         <button class="button" type="submit">Зберегти зміни</button>
