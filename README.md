@@ -57,3 +57,15 @@ python3 -m http.server 8000
 | `details-page.js` | точка входу сторінки деталей |
 
 Дані виводяться лише через `textContent`, атрибути й властивості — `innerHTML` не використовується.
+
+## ЛР №9 — пошук, фільтрація, сортування, статистика
+`відображення = render(applyFilters(дані, стан))`. Стан фільтрів — один об'єкт `{ query, category, sort }`, ключі збігаються з `name` полів форми `#catalog-filters` і з параметрами адреси (стан відновлюється з посилання, наприклад `index.html?category=dogs&sort=weight-desc`).
+
+| Модуль | Що робить |
+|---|---|
+| `collection.js` | чисті функції: `normalize`, `filterByQuery`, `filterByCategory`, функції порівняння (`Intl.Collator('uk-UA')`), `getComparator`, `applyFilters`, `calculateStats`, `countByCategory`, `countBySizeGroup` |
+| `filters.js` | `DEFAULT_STATE`, `readFilterState`, `sanitizeState`, синхронізація з адресою |
+| `debounce.js` | `debounce` (пошук — 250 мс) |
+| `highlight.js` | `createHighlightedText` — `<mark>` без `innerHTML` |
+| `stats.js` | `renderStats` — панель статистики `<dl>` |
+| `catalog.js` | `renderCatalog` з виділенням і контекстним порожнім станом |
