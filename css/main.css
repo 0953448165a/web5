@@ -34,6 +34,8 @@
     --color-border: #7d8372;
     --color-focus: #1a5fb4;
     --color-error: #b3261e;
+    --color-mark-bg: #ffe066;
+    --color-mark-text: #1f1a00;
     --badge-dogs-bg: #f3dcc0;
     --badge-dogs-text: #5a3410;
     --badge-cats-bg: #e2dbf1;
@@ -76,6 +78,8 @@
       --color-border: #7b8777;
       --color-focus: #8ab4f8;
       --color-error: #ff9189;
+      --color-mark-bg: #8a6d00;
+      --color-mark-text: #fff8d6;
       --badge-dogs-bg: #5a3a1c;
       --badge-dogs-text: #f7dfc2;
       --badge-cats-bg: #3f3560;
@@ -176,6 +180,12 @@
     margin-block: var(--space-l);
     border: 0;
     border-block-start: 1px solid var(--color-border);
+  }
+  mark {
+    padding-inline: 0.1em;
+    background-color: var(--color-mark-bg);
+    border-radius: 3px;
+    color: var(--color-mark-text);
   }
   ::selection {
     background-color: var(--color-accent);
@@ -568,6 +578,9 @@
     flex: 1 1 12rem;
     min-inline-size: 0;
   }
+  .catalog__empty p {
+    margin: 0;
+  }
   .catalog__status {
     margin-block: 0 var(--space-m);
     font-weight: 600;
@@ -660,6 +673,9 @@
   }
   .catalog__empty {
     grid-column: 1/-1;
+    display: grid;
+    justify-items: center;
+    gap: var(--space-m);
     padding: var(--space-l);
     background-color: var(--color-surface);
     border: 2px dashed var(--color-border);

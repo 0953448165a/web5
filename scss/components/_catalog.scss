@@ -59,6 +59,10 @@
     }
   }
 
+  .catalog__empty p {
+    margin: 0;
+  }
+
   // ---- Повідомлення про кількість знайдених (жива область) ----
   .catalog__status {
     margin-block: 0 var(--space-m);
@@ -186,6 +190,9 @@
   // стовпців; 1 / -1 не створює зайвих доріжок неявної сітки
   .catalog__empty {
     grid-column: 1 / -1;
+    display: grid;
+    justify-items: center;
+    gap: var(--space-m);
     padding: var(--space-l);
     background-color: var(--color-surface);
     border: 2px dashed var(--color-border);

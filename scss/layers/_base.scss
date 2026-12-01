@@ -108,6 +108,14 @@
     border-block-start: 1px solid var(--color-border);
   }
 
+  // Виділення знайденого фрагмента (ЛР №9): контраст тексту й тла ≥ 4.5:1
+  mark {
+    padding-inline: 0.1em;
+    background-color: var(--color-mark-bg);
+    border-radius: 3px;
+    color: var(--color-mark-text);
+  }
+
   ::selection {
     background-color: var(--color-accent);
     color: var(--color-on-accent);

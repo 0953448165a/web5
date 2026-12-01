@@ -17,6 +17,8 @@
     --color-border: #7d8372; // рамки (>= 3:1 на всіх тлах)
     --color-focus: #1a5fb4; // індикатор фокусу
     --color-error: #b3261e; // помилка
+    --color-mark-bg: #ffe066; // виділення знайденого
+    --color-mark-text: #1f1a00;
 
     // Бейджі категорій
     --badge-dogs-bg: #f3dcc0;
@@ -75,6 +77,8 @@
       --color-border: #7b8777;
       --color-focus: #8ab4f8;
       --color-error: #ff9189;
+      --color-mark-bg: #8a6d00;
+      --color-mark-text: #fff8d6;
 
       --badge-dogs-bg: #5a3a1c;
       --badge-dogs-text: #f7dfc2;

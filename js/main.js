@@ -6,7 +6,7 @@ import { breeds } from './data.js';
 import { requireElement } from './dom.js';
 import { renderCatalog } from './catalog.js';
 import { createCatalogClickHandler, markFavorites } from './actions.js';
-import { BREED_FORMS, formatFavorites, pluralize } from './format.js';
+import { BREED_FORMS, CATEGORY_LABELS, formatFavorites, pluralize } from './format.js';
 import { applyFilters, calculateStats, countByCategory, countBySizeGroup } from './collection.js';
 import { DEFAULT_STATE, parseStateFromSearch, readFilterState, stateToSearch, writeFilterState } from './filters.js';
 import { debounce } from './debounce.js';
@@ -27,7 +27,12 @@ function updatePage(nextState) {
   state = nextState;
   const items = applyFilters(breeds, state);
 
-  renderCatalog(list, items, template, window.location.href);
+  renderCatalog(list, items, template, window.location.href, {
+    query: state.query,
+    categoryLabel: CATEGORY_LABELS[state.category],
+    formId: form.id,
+    totalCount: breeds.length,
+  });
   markFavorites(list, favoriteIds);
   renderStats(statsList, calculateStats(items), countBySizeGroup(items), countByCategory(items));
   status.textContent = `Знайдено ${items.length} ${pluralize(items.length, BREED_FORMS)} із ${breeds.length}`;
@@ -61,6 +66,11 @@ form.addEventListener('submit', (event) => {
 // тому рендеримо з DEFAULT_STATE, а не зчитуємо форму
 form.addEventListener('reset', () => {
   updatePage({ ...DEFAULT_STATE });
+  // Кнопка «Скинути фільтри» з порожнього стану зникла під час рендеру —
+  // фокус переводимо в поле пошуку, щоб він не загубився
+  if (!document.activeElement || document.activeElement === document.body) {
+    form.elements.query.focus();
+  }
 });
 
 list.addEventListener('click', createCatalogClickHandler({
