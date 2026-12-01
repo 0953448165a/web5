@@ -20,3 +20,17 @@
 Стилі написані на SCSS (`scss/`) і компілюються в `css/main.css`:
 
 Каскадні шари: reset → base → components → utilities. Темна тема — перевизначення токенів у `prefers-color-scheme: dark`.
+
+## ЛР №7 — CSS Grid
+Правила компонування — у шарі `components` (`scss/components/`, збірка в `css/main.css`):
+
+- `_page.scss` — каркас усіх сторінок: `body.page` — сітка з областями `header / main / footer`, рядки `auto 1fr auto`, `min-block-size: 100dvh`, стовпець `minmax(0, 1fr)`;
+- `_catalog.scss` — сітка каталогу `repeat(auto-fill, minmax(min(100%, 17rem), 1fr))`, порожній стан `.catalog__empty` (`grid-column: 1 / -1`), сторінка деталей `.breed` (`auto-fit`, не більше двох стовпців);
+- `_card.scss` — підсітка картки на 5 рядків (фото, назва, розмірна група, опис характеру, нижня частина) на двох рівнях: `li.catalog__item` і `article.card`; фото `aspect-ratio: 4 / 3`;
+- `_definition-list.scss` — список характеристик сіткою «назва – значення» з підсіткою за стовпцями;
+- `_forms.scss` — форми й групи `<fieldset>` сіткою полів `auto-fill`.
+
+Flexbox лишився для шапки, навігації, хлібних крихт, підвалу, панелі фільтрів і чипів, груп кнопок, бейджів і нижньої частини картки.
+Медіазапити за шириною, `order` і `grid-auto-flow: dense` не використовуються.
+
+Збірка: `npx sass scss/main.scss css/main.css --no-source-map`.

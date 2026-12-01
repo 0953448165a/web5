@@ -138,6 +138,19 @@
     text-align: center;
   }
 
+  // Список без жодної картки (:empty) — підказка через ::before.
+  // Псевдоелемент сіткового контейнера є елементом сітки, тому його
+  // явно розміщено на всю ширину, як і .catalog__empty.
+  .catalog__list:empty::before {
+    content: 'Каталог порожній';
+    grid-column: 1 / -1;
+    padding: var(--space-l);
+    border: 2px dashed var(--color-border);
+    border-radius: var(--radius-card);
+    color: var(--color-text-muted);
+    text-align: center;
+  }
+
   // ---- Сторінка деталей: Grid ----
   // auto-fit з мінімальною шириною стовпця: на широкому екрані
   // фото й характеристики стоять поруч, на вузькому — одне під одним.

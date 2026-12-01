@@ -23,6 +23,35 @@
     }
   }
 
+  // ---- Декоративна смуга категорії ----
+  // ::before сіткового контейнера стає елементом сітки й зайняв би
+  // перший рядок підсітки (фото зсунулося б на другий рядок, а нижня
+  // частина — за межі картки). position: absolute виносить
+  // псевдоелемент із потоку, тож він не займає клітинку.
+  .card::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: var(--space-l);
+    block-size: 5px;
+    background-color: var(--color-border);
+    border-end-start-radius: var(--radius-s);
+    border-end-end-radius: var(--radius-s);
+  }
+
+  // Колір смуги — за категорією з вмісту картки (:has)
+  .card:has([data-category='dogs'])::before {
+    background-color: var(--badge-dogs-text);
+  }
+
+  .card:has([data-category='cats'])::before {
+    background-color: var(--badge-cats-text);
+  }
+
+  .card:has([data-category='rabbits'])::before {
+    background-color: var(--badge-rabbits-text);
+  }
+
   // Однакові пропорції зображень (варіант 3: фото 4 / 3);
   // атрибути width і height у розмітці лишаються
   .card__image {
