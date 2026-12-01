@@ -1,8 +1,15 @@
 // ---------- Картка каталогу ----------
 @layer components {
+  // ---- Підсітка, рівень 2: картка ----
+  // Рядки картки — це спільні рядки сітки каталогу, тому назви,
+  // бейджі, описи й нижні частини карток одного ряду стоять
+  // на одних горизонталях незалежно від довжини тексту.
   .card {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-row: span 5;
+    grid-template-rows: subgrid;
+    row-gap: var(--space-s);
+    position: relative; // опора для декоративного ::before
     margin: 0;
     padding: var(--space-m);
     background-color: var(--color-surface);
@@ -22,13 +29,12 @@
     display: block;
     inline-size: 100%;
     aspect-ratio: 4 / 3;
-    margin-block-end: var(--space-m);
     border-radius: var(--radius-s);
     object-fit: cover;
   }
 
   .card__title {
-    margin-block-end: var(--space-s);
+    margin: 0;
     color: var(--color-text);
     font-size: 1.25rem;
   }
@@ -37,24 +43,27 @@
   .card__meta {
     display: flex;
     flex-wrap: wrap;
+    align-content: start;
     gap: var(--space-xs);
-    margin-block-end: var(--space-s);
+    margin: 0;
   }
 
   // Опис характеру
   .card__text {
-    margin-block-end: var(--space-m);
+    margin: 0;
     color: var(--color-text-muted);
   }
 
-  // Нижня частина картки притиснута донизу: auto-відступ на головній осі
+  // Нижня частина картки — гнучкий контейнер (Flexbox) усередині
+  // підсітки; вирівнювання по рядку тепер забезпечує підсітка,
+  // тому auto-відступ з ЛР №6 більше не потрібен
   .card__facts {
     display: flex;
     flex-wrap: wrap;
+    align-content: start;
     align-items: center;
     gap: var(--space-xs) var(--space-m);
     margin: 0;
-    margin-block-start: auto;
     padding: 0;
     list-style: none;
   }
