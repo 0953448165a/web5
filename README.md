@@ -34,3 +34,26 @@ Flexbox лишився для шапки, навігації, хлібних к�
 Медіазапити за шириною, `order` і `grid-auto-flow: dense` не використовуються.
 
 Збірка: `npx sass scss/main.scss css/main.css --no-source-map`.
+
+## ЛР №8 — динамічні сторінки на JavaScript
+Каталог і сторінка деталей наповнюються з масиву даних (ES-модулі в `js/`). Сторінки потрібно відкривати через локальний сервер, наприклад:
+
+```bash
+python3 -m http.server 8000
+```
+
+і далі `http://localhost:8000/index.html`, `http://localhost:8000/details.html?id=1`.
+
+| Модуль | Що робить |
+|---|---|
+| `data.js` | масив `breeds` (9 порід, поля зі словника `docs/model.md`) |
+| `dom.js` | `requireElement` — пошук обов'язкового елемента |
+| `format.js` | чисті функції: `formatPrice`, `formatWeight`, `formatDate`, `pluralize`, `formatFavorites`, `buildDetailsUrl`, `parseIdParam`, `buildPageTitle` |
+| `card.js` | `createCard` — картка з шаблону `#card-template` |
+| `catalog.js` | `renderCatalog`, `createEmptyState` |
+| `actions.js` | делегований обробник дій «У вибране» / «Показати опис», `countFavorites` |
+| `details.js` | `renderDetails`, `renderNotFound`, `createStatsRow` |
+| `main.js` | точка входу каталогу |
+| `details-page.js` | точка входу сторінки деталей |
+
+Дані виводяться лише через `textContent`, атрибути й властивості — `innerHTML` не використовується.
