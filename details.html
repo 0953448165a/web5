@@ -8,6 +8,7 @@
   <link rel="icon" href="images/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/main.css">
   <script type="module" src="js/details-page.js"></script>
+  <script type="module" src="js/feedback.js"></script>
 </head>
 <body class="page">
   <a class="skip-link" href="#main">Перейти до вмісту</a>
@@ -81,45 +82,54 @@
     </template>
     <section class="consult" id="consult" aria-labelledby="review-title">
       <h2 id="review-title">Запит на консультацію</h2>
-      <p>Залиште контакти та бажану дату зв’язку. Форма надсилається методом GET, тож дані видно в адресному рядку.</p>
+      <p>Залиште контакти та бажану дату консультації. Поля, позначені <span class="form__required-mark">*</span>, обов’язкові.</p>
+      <div class="error-summary" id="review-summary" tabindex="-1" hidden></div>
       <form class="form" id="review-form" action="details.html" method="get">
         <input type="hidden" name="breedCode" id="breed-code-field" value="">
         <div class="form__row">
           <label class="form__label" for="review-name">Ім’я</label>
-          <input class="form__field" id="review-name" name="name" type="text" maxlength="60" autocomplete="name">
+          <input class="form__field" id="review-name" name="name" type="text" maxlength="60" autocomplete="name" aria-describedby="review-name-error">
+          <p class="form__error" id="review-name-error"></p>
         </div>
         <div class="form__row">
           <label class="form__label" for="review-email">Електронна пошта</label>
-          <input class="form__field" id="review-email" name="email" type="email" required autocomplete="email">
+          <input class="form__field" id="review-email" name="email" type="email" required autocomplete="email" data-required-message="Вкажіть електронну пошту, щоб ми могли відповісти" aria-describedby="review-email-hint review-email-error">
+          <p class="form__hint" id="review-email-hint">Наприклад name@example.com.</p>
+          <p class="form__error" id="review-email-error"></p>
         </div>
         <div class="form__row">
           <label class="form__label" for="review-phone">Телефон</label>
-          <input class="form__field" id="review-phone" name="phone" type="tel" pattern="\+380[0-9]{9}" autocomplete="tel" aria-describedby="review-phone-hint">
+          <input class="form__field" id="review-phone" name="phone" type="tel" pattern="\+380[0-9]{9}" autocomplete="tel" data-pattern-message="Телефон — +380 і 9 цифр без пробілів, наприклад +380501112233" aria-describedby="review-phone-hint review-phone-error">
           <p class="form__hint" id="review-phone-hint">Необов’язково. Формат: +380 і 9 цифр, наприклад +380501112233.</p>
+          <p class="form__error" id="review-phone-error"></p>
         </div>
         <div class="form__row">
-          <label class="form__label" for="review-date">Бажана дата зв’язку</label>
-          <input class="form__field" id="review-date" name="contactDate" type="date" required min="2026-11-02" max="2027-12-31" aria-describedby="review-date-hint">
-          <p class="form__hint" id="review-date-hint">Дата від 2026-11-02 до 2027-12-31.</p>
+          <label class="form__label" for="review-contactDate">Бажана дата консультації</label>
+          <input class="form__field" id="review-contactDate" name="contactDate" type="date" required min="2026-12-02" max="2027-12-31" aria-describedby="review-contactDate-hint review-contactDate-error">
+          <p class="form__hint" id="review-contactDate-hint">Не раніше завтрашнього дня й не пізніше 2027-12-31.</p>
+          <p class="form__error" id="review-contactDate-error"></p>
         </div>
         <div class="form__row">
-          <label class="form__label" for="review-method">Зручний спосіб зв’язку</label>
-          <input class="form__field" id="review-method" name="contactMethod" type="text" list="review-methods" maxlength="40" autocomplete="off">
-          <datalist id="review-methods">
-            <option value="Телефон"></option>
-            <option value="Електронна пошта"></option>
-            <option value="Месенджер"></option>
-          </datalist>
+          <label class="form__label" for="review-contactMethod">Зручний спосіб зв’язку</label>
+          <input class="form__field" id="review-contactMethod" name="contactMethod" type="text" list="review-methods" maxlength="40" autocomplete="off" aria-describedby="review-contactMethod-hint review-contactMethod-error">
+          <p class="form__hint" id="review-contactMethod-hint">Оберіть зі списку або впишіть свій варіант.</p>
+          <p class="form__error" id="review-contactMethod-error"></p>
         </div>
-        <fieldset class="form__group">
+        <datalist id="review-methods">
+          <option value="Телефон"></option>
+          <option value="Електронна пошта"></option>
+          <option value="Месенджер"></option>
+        </datalist>
+        <fieldset class="form__group" aria-describedby="review-rating-error">
           <legend class="form__legend">Наскільки вас цікавить порода</legend>
           <div class="form__options">
-            <p class="form__option"><label><input type="radio" name="rating" value="1" required> 1</label></p>
-            <p class="form__option"><label><input type="radio" name="rating" value="2"> 2</label></p>
-            <p class="form__option"><label><input type="radio" name="rating" value="3"> 3</label></p>
-            <p class="form__option"><label><input type="radio" name="rating" value="4"> 4</label></p>
-            <p class="form__option"><label><input type="radio" name="rating" value="5"> 5</label></p>
+            <p class="form__option"><label><input type="radio" name="rating" value="1" required data-required-message="Оберіть оцінку"> 1</label></p>
+            <p class="form__option"><label><input type="radio" name="rating" value="2" data-required-message="Оберіть оцінку"> 2</label></p>
+            <p class="form__option"><label><input type="radio" name="rating" value="3" data-required-message="Оберіть оцінку"> 3</label></p>
+            <p class="form__option"><label><input type="radio" name="rating" value="4" data-required-message="Оберіть оцінку"> 4</label></p>
+            <p class="form__option"><label><input type="radio" name="rating" value="5" data-required-message="Оберіть оцінку"> 5</label></p>
           </div>
+          <p class="form__error" id="review-rating-error"></p>
         </fieldset>
         <div class="form__row">
           <label class="form__label" for="review-experience">Досвід утримання тварин</label>
@@ -128,17 +138,20 @@
         </div>
         <div class="form__row">
           <label class="form__label" for="review-comment">Коментар</label>
-          <textarea class="form__field" id="review-comment" name="comment" rows="4" cols="40" minlength="10" maxlength="500" aria-describedby="review-comment-hint"></textarea>
-          <p class="form__hint" id="review-comment-hint">Необов’язково. Якщо пишете коментар, залиште від 10 до 500 символів.</p>
+          <textarea class="form__field" id="review-comment" name="comment" rows="4" cols="40" minlength="10" maxlength="500" aria-describedby="review-comment-hint review-comment-error"></textarea>
+          <p class="form__hint" id="review-comment-hint">Необов’язково. Якщо пишете коментар, залиште від 10 до 500 символів (пробіли на краях не рахуються).</p>
+          <p class="form__error" id="review-comment-error"></p>
         </div>
         <div class="form__row form__row--check">
-          <input id="review-agree" name="agree" type="checkbox" value="yes" required>
+          <input id="review-agree" name="agree" type="checkbox" value="yes" required data-required-message="Потрібна ваша згода з правилами публікації відгуку: без неї ми не можемо зберегти запит і зв’язатися з вами" aria-describedby="review-agree-error">
           <label class="form__label form__label--inline" for="review-agree">Погоджуюся з правилами публікації відгуку</label>
+          <p class="form__error" id="review-agree-error"></p>
         </div>
         <div class="form__actions">
           <button class="button" type="submit">Надіслати запит</button>
         </div>
       </form>
+      <p class="form__status" id="review-status" aria-live="polite"></p>
     </section>
   </main>
   <footer class="site-footer page__footer">
