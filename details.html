@@ -3,10 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Лабрадор-ретривер — Породи тварин</title>
-  <meta name="description" content="Порода лабрадор-ретривер: характеристики та форма запиту на консультацію.">
+  <title>Порода — Породи тварин</title>
+  <meta name="description" content="Сторінка породи: характеристики, порівняння самця й самиці та форма запиту на консультацію.">
   <link rel="icon" href="images/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/main.css">
+  <script type="module" src="js/details-page.js"></script>
 </head>
 <body class="page">
   <a class="skip-link" href="#main">Перейти до вмісту</a>
@@ -28,93 +29,61 @@
     <nav class="breadcrumbs" aria-label="Хлібні крихти">
       <ol class="breadcrumbs__list">
         <li><a href="index.html">Каталог</a></li>
-        <li aria-current="page">Лабрадор-ретривер</li>
+        <li aria-current="page" id="breadcrumb-current">Порода</li>
       </ol>
     </nav>
-    <h1>Лабрадор-ретривер</h1>
-    <div class="breed">
-      <nav class="breed__toc" aria-label="Розділи сторінки">
-        <ul class="breed__toc-list">
-          <li><a href="#specs-title">Характеристики</a></li>
-          <li><a href="#about-title">Опис і характер</a></li>
-          <li><a href="#care-title">Догляд за віком</a></li>
-          <li><a href="#review-title">Консультація</a></li>
-        </ul>
-      </nav>
-      <figure class="figure breed__media">
-        <img src="images/dog.svg" alt="Ілюстрація: собака" width="400" height="300">
-        <figcaption>Лабрадор-ретривер</figcaption>
-      </figure>
-      <section class="breed__info" aria-labelledby="specs-title">
-        <h2 id="specs-title">Характеристики</h2>
-        <dl class="spec-list">
-          <div><dt>Категорія</dt><dd>Собаки</dd></div>
-          <div><dt>Розмірна група</dt><dd>велика</dd></div>
-          <div><dt>Середня вага</dt><dd>29 кг</dd></div>
-          <div><dt>Зріст у холці</dt><dd>54–57 см</dd></div>
-          <div><dt>Тривалість життя</dt><dd>10–12 років</dd></div>
-          <div><dt>Для квартири</dt><dd>так, за умови щоденних прогулянок</dd></div>
-          <div><dt>Гіпоалергенна</dt><dd>ні</dd></div>
-        </dl>
-      </section>
-      <section class="breed__about" aria-labelledby="about-title">
-        <h2 id="about-title">Опис і характер</h2>
-        <p>Лабрадор-ретривер походить з острова Ньюфаундленд, де допомагав рибалкам витягати сіті та підбирати рибу. Сьогодні це одна з найпоширеніших сімейних порід: лабрадорів беруть у компаньйони, поводирі, рятувальники та службові собаки.</p>
-        <p>Порода доброзичлива до людей і тварин, урівноважена й легко навчається. Лабрадорам потрібні щоденні активні прогулянки, ігри з апортуванням і плавання; без навантаження вони набирають вагу й нудьгують.</p>
-      </section>
-      <section class="breed__care" aria-labelledby="care-title">
-        <h2 id="care-title">Догляд за віком</h2>
-        <div class="table-wrap" role="region" aria-labelledby="care-caption" tabindex="0">
-          <table class="data-table">
-            <caption id="care-caption">Орієнтовні потреби лабрадора залежно від віку</caption>
-            <thead>
-              <tr>
-                <th scope="col">Вік</th>
-                <th class="data-table__num" scope="col">Вага, кг</th>
-                <th class="data-table__num" scope="col">Годувань на день</th>
-                <th class="data-table__num" scope="col">Прогулянки, хв на день</th>
-                <th scope="col">Особливості</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">2–6 місяців</th>
-                <td class="data-table__num">5–20</td>
-                <td class="data-table__num">3–4</td>
-                <td class="data-table__num">30–60</td>
-                <td>щеплення, соціалізація, без стрибків і сходів</td>
-              </tr>
-              <tr>
-                <th scope="row">6–12 місяців</th>
-                <td class="data-table__num">20–28</td>
-                <td class="data-table__num">2–3</td>
-                <td class="data-table__num">60–90</td>
-                <td>базовий курс дресирування</td>
-              </tr>
-              <tr>
-                <th scope="row">1–7 років</th>
-                <td class="data-table__num">25–36</td>
-                <td class="data-table__num">2</td>
-                <td class="data-table__num">90–120</td>
-                <td>контроль ваги, плавання, апортування</td>
-              </tr>
-              <tr>
-                <th scope="row">від 8 років</th>
-                <td class="data-table__num">25–34</td>
-                <td class="data-table__num">2</td>
-                <td class="data-table__num">60–90</td>
-                <td>огляд суглобів, спокійніший темп</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
+    <div class="details" id="details-root">
+      <noscript>
+        <p>Сторінка деталей формується засобами JavaScript. Увімкніть JavaScript у браузері або поверніться до <a href="index.html">каталогу</a>.</p>
+      </noscript>
     </div>
-    <section class="consult" aria-labelledby="review-title">
+    <template id="details-template">
+      <h1 class="details__title"></h1>
+      <div class="breed">
+        <nav class="breed__toc" aria-label="Розділи сторінки">
+          <ul class="breed__toc-list">
+            <li><a href="#specs-title">Характеристики</a></li>
+            <li><a href="#about-title">Опис і характер</a></li>
+            <li><a href="#stats-title">Самець і самиця</a></li>
+            <li><a href="#review-title">Консультація</a></li>
+          </ul>
+        </nav>
+        <figure class="figure breed__media">
+          <img class="details__image" src="images/dog.svg" alt="" width="400" height="300">
+          <figcaption class="details__caption"></figcaption>
+        </figure>
+        <section class="breed__info" aria-labelledby="specs-title">
+          <h2 id="specs-title">Характеристики</h2>
+          <dl class="spec-list details__specs"></dl>
+        </section>
+        <section class="breed__about" aria-labelledby="about-title">
+          <h2 id="about-title">Опис і характер</h2>
+          <p class="details__temperament"></p>
+          <p class="details__description"></p>
+        </section>
+        <section class="breed__care" aria-labelledby="stats-title">
+          <h2 id="stats-title">Самець і самиця</h2>
+          <div class="table-wrap" role="region" aria-labelledby="stats-caption" tabindex="0">
+            <table class="data-table">
+              <caption id="stats-caption" class="details__stats-caption"></caption>
+              <thead>
+                <tr>
+                  <th scope="col">Показник</th>
+                  <th scope="col">Самець</th>
+                  <th scope="col">Самиця</th>
+                </tr>
+              </thead>
+              <tbody class="details__stats"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </template>
+    <section class="consult" id="consult" aria-labelledby="review-title">
       <h2 id="review-title">Запит на консультацію</h2>
       <p>Залиште контакти та бажану дату зв’язку. Форма надсилається методом GET, тож дані видно в адресному рядку.</p>
       <form class="form" id="review-form" action="details.html" method="get">
-        <input type="hidden" name="breedCode" value="DG-001">
+        <input type="hidden" name="breedCode" id="breed-code-field" value="">
         <div class="form__row">
           <label class="form__label" for="review-name">Ім’я</label>
           <input class="form__field" id="review-name" name="name" type="text" maxlength="60" autocomplete="name">

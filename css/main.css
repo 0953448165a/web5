@@ -681,6 +681,16 @@
     background-color: var(--color-surface-alt);
     text-decoration: underline;
   }
+  .details__not-found {
+    max-inline-size: var(--measure);
+    padding: var(--space-l);
+    background-color: var(--color-surface);
+    border: 2px dashed var(--color-border);
+    border-radius: var(--radius-card);
+  }
+  .details__not-found p:last-child {
+    margin-block-end: 0;
+  }
   .consult > p {
     max-inline-size: var(--measure);
   }

@@ -221,6 +221,19 @@
     }
   }
 
+  // Стан «Позицію не знайдено» (ЛР №8)
+  .details__not-found {
+    max-inline-size: var(--measure);
+    padding: var(--space-l);
+    background-color: var(--color-surface);
+    border: 2px dashed var(--color-border);
+    border-radius: var(--radius-card);
+
+    p:last-child {
+      margin-block-end: 0;
+    }
+  }
+
   // Секція з формою консультації
   .consult > p {
     max-inline-size: var(--measure);

@@ -50,3 +50,18 @@ export function pluralize(count, forms) {
 export function formatFavorites(count) {
   return `У вибраному ${count} ${pluralize(count, BREED_FORMS)}`;
 }
+
+// Перевірка параметра id з адресного рядка: лише ціле додатне число.
+// Повертає число або null (параметра немає чи значення некоректне).
+export function parseIdParam(search) {
+  const raw = new URLSearchParams(search).get('id');
+  if (raw === null || !/^[1-9][0-9]{0,8}$/.test(raw)) {
+    return null;
+  }
+  return Number(raw);
+}
+
+// Заголовок вкладки у форматі «Назва – Назва проєкту»
+export function buildPageTitle(title, project = 'Породи тварин') {
+  return `${title} — ${project}`;
+}
