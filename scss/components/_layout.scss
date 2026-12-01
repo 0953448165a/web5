@@ -111,6 +111,21 @@
     }
   }
 
+  // ---- Лічильник вибраного (жива область, ЛР №8) ----
+  .favorites {
+    margin: 0;
+    padding-block: var(--space-xs);
+    padding-inline: var(--space-m);
+    background-color: var(--color-surface-alt);
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+
+    &::before {
+      content: '\2605\00a0';
+      color: var(--color-accent);
+    }
+  }
+
   // ---- Підвал ----
   .site-footer {
     margin-block-start: var(--space-xl);

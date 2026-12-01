@@ -269,6 +269,18 @@
     inline-size: auto;
     min-inline-size: 0;
   }
+  .favorites {
+    margin: 0;
+    padding-block: var(--space-xs);
+    padding-inline: var(--space-m);
+    background-color: var(--color-surface-alt);
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+  }
+  .favorites::before {
+    content: "★ ";
+    color: var(--color-accent);
+  }
   .site-footer {
     margin-block-start: var(--space-xl);
     padding-block: var(--space-l);
