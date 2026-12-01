@@ -29,6 +29,20 @@ function createDataValue(value, text) {
   return data;
 }
 
+// Підпис фото: назва та авторство (ліцензії CC BY вимагають зазначення автора)
+function createCaption(item) {
+  if (!item.imageCredit) {
+    return [item.title];
+  }
+  const source = document.createElement('a');
+  source.href = item.imageCredit.source;
+  source.textContent = 'Wikimedia Commons';
+  const credit = document.createElement('small');
+  credit.className = 'details__credit';
+  credit.append(`Фото: ${item.imageCredit.author}, ${item.imageCredit.license}, `, source);
+  return [item.title, document.createElement('br'), credit];
+}
+
 // Рядок таблиці з елемента вкладеного масиву stats
 export function createStatsRow(stat) {
   const row = document.createElement('tr');
@@ -51,7 +65,7 @@ export function renderDetails(container, item, template) {
   const image = fragment.querySelector('.details__image');
   image.src = item.image;
   image.alt = item.imageAlt;
-  fragment.querySelector('.details__caption').textContent = item.title;
+  fragment.querySelector('.details__caption').replaceChildren(...createCaption(item));
 
   const time = document.createElement('time');
   time.dateTime = item.addedAt;

@@ -69,3 +69,20 @@ python3 -m http.server 8000
 | `highlight.js` | `createHighlightedText` — `<mark>` без `innerHTML` |
 | `stats.js` | `renderStats` — панель статистики `<dl>` |
 | `catalog.js` | `renderCatalog` з виділенням і контекстним порожнім станом |
+
+## ЛР №10 — валідація даних користувача
+Форми адміністратора (`admin.html`, `admin-edit.html?id=…`) і форма запиту на консультацію (`details.html`) доповнено валідацією JavaScript поверх вбудованих обмежень HTML. Скрипт встановлює `form.noValidate = true`; без JavaScript працює вбудована валідація браузера.
+
+| Модуль | Що робить |
+|---|---|
+| `validators.js` | власні правила — чисті функції `(value, context) → повідомлення`: довжина після `trim`, унікальна назва, дата не в майбутньому, консультація не раніше завтра, мінімальна тривалість життя ≤ максимальної |
+| `messages.js` | повідомлення українською для властивостей `validity` з меж в атрибутах поля |
+| `form-validation.js` | `validateField`, `showFieldError`, `clearFieldError`, `validateForm`, `renderErrorSummary`, обробники «пізно повідомити, швидко зняти» |
+| `form-data.js` | `formDataToItem` (нормалізація, числа, `null`, прапорці), `fillForm` |
+| `preview.js` | попередній перегляд: картка `createCard` і JSON |
+| `admin-page.js`, `admin-edit-page.js`, `feedback.js` | точки входу форм |
+
+Правила для кожного поля описано в `docs/model.md`. Клієнтська валідація не замінює перевірки на сервері (ЛР №15).
+
+## Фото порід
+Фотографії взято з [Wikimedia Commons](https://commons.wikimedia.org) під вільними ліцензіями; локальні копії (800 px) — у `images/breeds/`. Автор, ліцензія й посилання на сторінку файлу зберігаються в полі `imageCredit` (`js/data.js`) і показуються під фото на сторінці деталей.
