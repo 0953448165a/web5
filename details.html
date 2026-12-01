@@ -33,21 +33,84 @@
     </nav>
     <h1>Лабрадор-ретривер</h1>
     <div class="breed">
+      <nav class="breed__toc" aria-label="Розділи сторінки">
+        <ul class="breed__toc-list">
+          <li><a href="#specs-title">Характеристики</a></li>
+          <li><a href="#about-title">Опис і характер</a></li>
+          <li><a href="#care-title">Догляд за віком</a></li>
+          <li><a href="#review-title">Консультація</a></li>
+        </ul>
+      </nav>
       <figure class="figure breed__media">
         <img src="images/dog.svg" alt="Ілюстрація: собака" width="400" height="300">
         <figcaption>Лабрадор-ретривер</figcaption>
       </figure>
-      <div class="breed__info">
-        <h2>Характеристики</h2>
+      <section class="breed__info" aria-labelledby="specs-title">
+        <h2 id="specs-title">Характеристики</h2>
         <dl class="spec-list">
           <div><dt>Категорія</dt><dd>Собаки</dd></div>
           <div><dt>Розмірна група</dt><dd>велика</dd></div>
           <div><dt>Середня вага</dt><dd>29 кг</dd></div>
-          <div><dt>Для квартири</dt><dd>так</dd></div>
+          <div><dt>Зріст у холці</dt><dd>54–57 см</dd></div>
+          <div><dt>Тривалість життя</dt><dd>10–12 років</dd></div>
+          <div><dt>Для квартири</dt><dd>так, за умови щоденних прогулянок</dd></div>
+          <div><dt>Гіпоалергенна</dt><dd>ні</dd></div>
         </dl>
-      </div>
+      </section>
+      <section class="breed__about" aria-labelledby="about-title">
+        <h2 id="about-title">Опис і характер</h2>
+        <p>Лабрадор-ретривер походить з острова Ньюфаундленд, де допомагав рибалкам витягати сіті та підбирати рибу. Сьогодні це одна з найпоширеніших сімейних порід: лабрадорів беруть у компаньйони, поводирі, рятувальники та службові собаки.</p>
+        <p>Порода доброзичлива до людей і тварин, урівноважена й легко навчається. Лабрадорам потрібні щоденні активні прогулянки, ігри з апортуванням і плавання; без навантаження вони набирають вагу й нудьгують.</p>
+      </section>
+      <section class="breed__care" aria-labelledby="care-title">
+        <h2 id="care-title">Догляд за віком</h2>
+        <div class="table-wrap" role="region" aria-labelledby="care-caption" tabindex="0">
+          <table class="data-table">
+            <caption id="care-caption">Орієнтовні потреби лабрадора залежно від віку</caption>
+            <thead>
+              <tr>
+                <th scope="col">Вік</th>
+                <th class="data-table__num" scope="col">Вага, кг</th>
+                <th class="data-table__num" scope="col">Годувань на день</th>
+                <th class="data-table__num" scope="col">Прогулянки, хв на день</th>
+                <th scope="col">Особливості</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">2–6 місяців</th>
+                <td class="data-table__num">5–20</td>
+                <td class="data-table__num">3–4</td>
+                <td class="data-table__num">30–60</td>
+                <td>щеплення, соціалізація, без стрибків і сходів</td>
+              </tr>
+              <tr>
+                <th scope="row">6–12 місяців</th>
+                <td class="data-table__num">20–28</td>
+                <td class="data-table__num">2–3</td>
+                <td class="data-table__num">60–90</td>
+                <td>базовий курс дресирування</td>
+              </tr>
+              <tr>
+                <th scope="row">1–7 років</th>
+                <td class="data-table__num">25–36</td>
+                <td class="data-table__num">2</td>
+                <td class="data-table__num">90–120</td>
+                <td>контроль ваги, плавання, апортування</td>
+              </tr>
+              <tr>
+                <th scope="row">від 8 років</th>
+                <td class="data-table__num">25–34</td>
+                <td class="data-table__num">2</td>
+                <td class="data-table__num">60–90</td>
+                <td>огляд суглобів, спокійніший темп</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
-    <section class="page-text" aria-labelledby="review-title">
+    <section class="consult" aria-labelledby="review-title">
       <h2 id="review-title">Запит на консультацію</h2>
       <p>Залиште контакти та бажану дату зв’язку. Форма надсилається методом GET, тож дані видно в адресному рядку.</p>
       <form class="form" id="review-form" action="details.html" method="get">

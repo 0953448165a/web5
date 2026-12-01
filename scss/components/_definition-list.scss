@@ -1,23 +1,35 @@
 // ---------- Список визначень (характеристики породи) ----------
 // Розмітка: <dl><div><dt>…</dt><dd>…</dd></div>…</dl>
+// Сітка з двома стовпцями: назви характеристик — у першому,
+// значення — у другому. Обгортки <div> займають обидва стовпці
+// й стають підсітками за стовпцями, тому всі пари вирівняні
+// за спільною вертикальною лінією, а div лишаються валідними.
 @layer components {
   .spec-list {
-    margin-block: 0 var(--space-l);
-    padding: var(--space-m);
+    display: grid;
+    grid-template-columns: fit-content(50%) minmax(0, 1fr);
+    margin-block: 0;
+    padding: var(--space-s);
     background-color: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
 
     > div {
-      padding-block: var(--space-s);
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+      align-items: baseline;
+      column-gap: var(--space-m);
+      padding: var(--space-s);
       border-block-end: 1px dashed var(--color-border);
+      border-radius: var(--radius-s);
 
-      &:first-child {
-        padding-block-start: 0;
+      // Чергування фону рядків полегшує читання пари «назва – значення»
+      &:nth-child(even) {
+        background-color: var(--color-surface-alt);
       }
 
       &:last-child {
-        padding-block-end: 0;
         border-block-end: 0;
       }
     }
@@ -31,8 +43,7 @@
     }
 
     dd {
-      margin-block: var(--space-xs) 0;
-      margin-inline-start: 0;
+      margin: 0;
       font-size: 1.0625rem;
     }
   }

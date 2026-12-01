@@ -543,23 +543,55 @@
     text-align: center;
   }
   .breed {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: var(--space-m) var(--space-l);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(18rem, (100% - var(--space-l)) / 2)), 1fr));
+    align-items: start;
+    gap: var(--space-l);
     margin-block-end: var(--space-l);
   }
+  .breed h2 {
+    margin-block-start: 0;
+  }
+  .breed__toc,
+  .breed__about,
+  .breed__care {
+    grid-column: 1/-1;
+  }
   .breed__media {
-    flex: 1 1 16rem;
-    max-inline-size: 26rem;
     margin: 0;
   }
   .breed__info {
-    flex: 2 1 18rem;
     min-inline-size: 0;
   }
-  .breed__info h2 {
-    margin-block-start: 0;
+  .breed__about p {
+    max-inline-size: var(--measure);
+  }
+  .breed__care .table-wrap {
+    margin-block-end: 0;
+  }
+  .breed__toc-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-s);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .breed__toc-list a {
+    display: inline-block;
+    padding-block: var(--space-xs);
+    padding-inline: var(--space-m);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    text-decoration: none;
+  }
+  .breed__toc-list a:hover {
+    background-color: var(--color-surface-alt);
+    text-decoration: underline;
+  }
+  .consult > p {
+    max-inline-size: var(--measure);
   }
 }
 @layer components {
@@ -654,21 +686,28 @@
 }
 @layer components {
   .spec-list {
-    margin-block: 0 var(--space-l);
-    padding: var(--space-m);
+    display: grid;
+    grid-template-columns: fit-content(50%) minmax(0, 1fr);
+    margin-block: 0;
+    padding: var(--space-s);
     background-color: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
   }
   .spec-list > div {
-    padding-block: var(--space-s);
+    display: grid;
+    grid-column: 1/-1;
+    grid-template-columns: subgrid;
+    align-items: baseline;
+    column-gap: var(--space-m);
+    padding: var(--space-s);
     border-block-end: 1px dashed var(--color-border);
+    border-radius: var(--radius-s);
   }
-  .spec-list > div:first-child {
-    padding-block-start: 0;
+  .spec-list > div:nth-child(even) {
+    background-color: var(--color-surface-alt);
   }
   .spec-list > div:last-child {
-    padding-block-end: 0;
     border-block-end: 0;
   }
   .spec-list dt {
@@ -679,8 +718,7 @@
     text-transform: uppercase;
   }
   .spec-list dd {
-    margin-block: var(--space-xs) 0;
-    margin-inline-start: 0;
+    margin: 0;
     font-size: 1.0625rem;
   }
 }
