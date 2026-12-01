@@ -2,8 +2,31 @@
 @use '../abstracts/mixins' as *;
 
 @layer components {
+  // ---- Сітка полів (Grid) ----
+  // Форма і кожна група <fieldset> — окремі сітки: на широкому екрані
+  // поля стоять у кілька стовпців, на вузькому — в один, без медіазапитів.
+  // Порядок полів у сітці = порядок у розмітці, тож Tab іде
+  // зліва направо й згори донизу. <legend> не стає елементом сітки
+  // й лишається заголовком групи.
+  .form,
+  .form__group {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    align-items: start;
+    gap: var(--space-m);
+  }
+
+  // На всю ширину: групи полів, багаторядкові поля, групи
+  // перемикачів, рядок прапорця, рядок кнопок і прев’ю
+  .form > :is(.form__group, .form__actions, .form__wide),
+  .form__row:has(> textarea),
+  .form__row--check,
+  .form__group > .form__options {
+    grid-column: 1 / -1;
+  }
+
   .form {
-    max-inline-size: 40rem;
+    max-inline-size: 60rem;
     margin-block-end: var(--space-l);
     padding: var(--space-m);
     background-color: var(--color-surface);
@@ -14,7 +37,7 @@
   // ---- Групи полів ----
   .form__group {
     min-inline-size: 0;
-    margin-block: 0 var(--space-m);
+    margin: 0;
     padding: var(--space-m);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-s);
@@ -30,7 +53,7 @@
 
   // ---- Рядок «підпис + поле» ----
   .form__row {
-    margin-block: 0 var(--space-m);
+    margin: 0;
     &:has(:required) > .form__label::after {
       content: ' *';
       color: var(--color-error);
@@ -130,7 +153,7 @@
 
   // ---- Підказки (aria-describedby) ----
   .form__hint {
-    margin-block: calc(-1 * var(--space-s)) var(--space-m);
+    margin-block: var(--space-xs) 0;
     color: var(--color-text-muted);
     font-size: 0.875rem;
   }
@@ -141,13 +164,16 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-s) var(--space-m);
-    margin-block: var(--space-m) 0;
+    margin: 0;
   }
 
   // ---- Поточне зображення на формі редагування ----
+  .form__wide {
+    margin: 0;
+  }
+
   .form__preview {
     display: block;
-    margin-block-end: var(--space-m);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-s);
   }

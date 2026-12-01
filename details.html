@@ -115,25 +115,25 @@
       <p>Залиште контакти та бажану дату зв’язку. Форма надсилається методом GET, тож дані видно в адресному рядку.</p>
       <form class="form" id="review-form" action="details.html" method="get">
         <input type="hidden" name="breedCode" value="DG-001">
-        <p class="form__row">
+        <div class="form__row">
           <label class="form__label" for="review-name">Ім’я</label>
           <input class="form__field" id="review-name" name="name" type="text" maxlength="60" autocomplete="name">
-        </p>
-        <p class="form__row">
+        </div>
+        <div class="form__row">
           <label class="form__label" for="review-email">Електронна пошта</label>
           <input class="form__field" id="review-email" name="email" type="email" required autocomplete="email">
-        </p>
-        <p class="form__row">
+        </div>
+        <div class="form__row">
           <label class="form__label" for="review-phone">Телефон</label>
           <input class="form__field" id="review-phone" name="phone" type="tel" pattern="\+380[0-9]{9}" autocomplete="tel" aria-describedby="review-phone-hint">
-        </p>
-        <p class="form__hint" id="review-phone-hint">Необов’язково. Формат: +380 і 9 цифр, наприклад +380501112233.</p>
-        <p class="form__row">
+          <p class="form__hint" id="review-phone-hint">Необов’язково. Формат: +380 і 9 цифр, наприклад +380501112233.</p>
+        </div>
+        <div class="form__row">
           <label class="form__label" for="review-date">Бажана дата зв’язку</label>
           <input class="form__field" id="review-date" name="contactDate" type="date" required min="2026-11-02" max="2027-12-31" aria-describedby="review-date-hint">
-        </p>
-        <p class="form__hint" id="review-date-hint">Дата від 2026-11-02 до 2027-12-31.</p>
-        <p class="form__row">
+          <p class="form__hint" id="review-date-hint">Дата від 2026-11-02 до 2027-12-31.</p>
+        </div>
+        <div class="form__row">
           <label class="form__label" for="review-method">Зручний спосіб зв’язку</label>
           <input class="form__field" id="review-method" name="contactMethod" type="text" list="review-methods" maxlength="40" autocomplete="off">
           <datalist id="review-methods">
@@ -141,7 +141,7 @@
             <option value="Електронна пошта"></option>
             <option value="Месенджер"></option>
           </datalist>
-        </p>
+        </div>
         <fieldset class="form__group">
           <legend class="form__legend">Наскільки вас цікавить порода</legend>
           <div class="form__options">
@@ -152,20 +152,20 @@
             <p class="form__option"><label><input type="radio" name="rating" value="5"> 5</label></p>
           </div>
         </fieldset>
-        <p class="form__row">
+        <div class="form__row">
           <label class="form__label" for="review-experience">Досвід утримання тварин</label>
           <input class="form__range" id="review-experience" name="experience" type="range" min="0" max="5" step="1" value="2" aria-describedby="review-experience-hint">
-        </p>
-        <p class="form__hint" id="review-experience-hint">Від 0 (немає досвіду) до 5 (багаторічний досвід). Повзунок завжди передає число.</p>
-        <p class="form__row">
+          <p class="form__hint" id="review-experience-hint">Від 0 (немає досвіду) до 5 (багаторічний досвід). Повзунок завжди передає число.</p>
+        </div>
+        <div class="form__row">
           <label class="form__label" for="review-comment">Коментар</label>
           <textarea class="form__field" id="review-comment" name="comment" rows="4" cols="40" minlength="10" maxlength="500" aria-describedby="review-comment-hint"></textarea>
-        </p>
-        <p class="form__hint" id="review-comment-hint">Необов’язково. Якщо пишете коментар, залиште від 10 до 500 символів.</p>
-        <p class="form__row form__row--check">
+          <p class="form__hint" id="review-comment-hint">Необов’язково. Якщо пишете коментар, залиште від 10 до 500 символів.</p>
+        </div>
+        <div class="form__row form__row--check">
           <input id="review-agree" name="agree" type="checkbox" value="yes" required>
           <label class="form__label form__label--inline" for="review-agree">Погоджуюся з правилами публікації відгуку</label>
-        </p>
+        </div>
         <div class="form__actions">
           <button class="button" type="submit">Надіслати запит</button>
         </div>
