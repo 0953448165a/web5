@@ -21,7 +21,7 @@
     </nav>
     <form class="search" action="index.html" method="get" role="search">
       <label class="form__label form__label--inline" for="site-search">Пошук породи</label>
-      <input class="form__field" id="site-search" name="q" type="search" maxlength="60" autocomplete="off">
+      <input class="form__field" id="site-search" name="query" type="search" maxlength="60" autocomplete="off">
       <button class="button" type="submit">Знайти</button>
     </form>
     <p class="favorites" id="favorites-count" aria-live="polite">У вибраному 0 порід</p>
@@ -32,6 +32,11 @@
     <section aria-labelledby="catalog-title">
       <h2 id="catalog-title">Породи</h2>
       <form class="filters" id="catalog-filters" action="index.html" method="get" aria-label="Фільтри каталогу">
+        <div class="filters__row filters__search">
+          <label class="form__label form__label--inline" for="filter-query">Пошук</label>
+          <input class="form__field" id="filter-query" name="query" type="search" maxlength="60" autocomplete="off" placeholder="назва або характер" aria-describedby="filter-query-hint">
+          <span class="visually-hidden" id="filter-query-hint">Пошук за назвою породи та описом характеру; каталог оновлюється під час введення.</span>
+        </div>
         <fieldset class="filters__group">
           <legend class="filters__legend">Категорія</legend>
           <div class="chips">
@@ -43,15 +48,18 @@
             <label class="chip" for="cat-cats">Коти</label>
             <input class="chip__input" id="cat-rabbits" type="radio" name="category" value="rabbits">
             <label class="chip" for="cat-rabbits">Кролики</label>
+            <input class="chip__input" id="cat-other" type="radio" name="category" value="other">
+            <label class="chip" for="cat-other">Інше</label>
           </div>
         </fieldset>
         <div class="filters__row">
-          <label class="form__label form__label--inline" for="filter-size">Розмірна група</label>
-          <select class="form__field" id="filter-size" name="sizeGroup">
-            <option value="">Будь-яка</option>
-            <option value="small">Мала</option>
-            <option value="medium">Середня</option>
-            <option value="large">Велика</option>
+          <label class="form__label form__label--inline" for="filter-sort">Сортування</label>
+          <select class="form__field" id="filter-sort" name="sort">
+            <option value="title-asc" selected>За назвою (А–Я)</option>
+            <option value="weight-asc">Вага: від легших</option>
+            <option value="weight-desc">Вага: від важчих</option>
+            <option value="lifespan-desc">Тривалість життя: від довшої</option>
+            <option value="date-desc">Спочатку нові</option>
           </select>
         </div>
         <div class="filters__actions">
@@ -59,6 +67,11 @@
           <button class="button" type="reset">Скинути</button>
         </div>
       </form>
+      <p class="catalog__status" id="catalog-status" aria-live="polite"></p>
+      <section class="stats" aria-labelledby="stats-title">
+        <h3 class="stats__title" id="stats-title">Статистика відібраних порід</h3>
+        <dl class="stats__list" id="catalog-stats"></dl>
+      </section>
       <noscript>
         <p class="catalog__empty">Каталог формується засобами JavaScript. Увімкніть JavaScript у браузері, щоб побачити породи.</p>
       </noscript>

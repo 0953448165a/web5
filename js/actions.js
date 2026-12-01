@@ -25,6 +25,14 @@ export function countFavorites(list) {
   return list.querySelectorAll('[data-action="favorite"][aria-pressed="true"]').length;
 }
 
+// Після повторного рендеру відновлює стан кнопок «У вибране» за набором id
+export function markFavorites(list, favoriteIds) {
+  for (const button of list.querySelectorAll('[data-action="favorite"]')) {
+    const card = button.closest('.card');
+    button.setAttribute('aria-pressed', String(favoriteIds.has(card.dataset.id)));
+  }
+}
+
 // Створює обробник клацань; onFavoriteChange викликається після зміни вибраного
 export function createCatalogClickHandler({ onFavoriteChange = () => {} } = {}) {
   return function handleCatalogClick(event) {
@@ -35,7 +43,7 @@ export function createCatalogClickHandler({ onFavoriteChange = () => {} } = {}) 
     const card = button.closest('.card');
     if (button.dataset.action === 'favorite') {
       toggleFavorite(button);
-      onFavoriteChange(event.currentTarget);
+      onFavoriteChange(card.dataset.id, button.getAttribute('aria-pressed') === 'true');
     } else if (button.dataset.action === 'toggle-description') {
       toggleDescription(button, card);
     }
