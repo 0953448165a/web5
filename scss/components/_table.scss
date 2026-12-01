@@ -1,5 +1,17 @@
 // ---------- Таблиця даних (admin.html) ----------
 @layer components {
+  // Обгортка: таблиця лишається таблицею, а на вузькому екрані
+  // прокручується всередині обгортки, а не вся сторінка
+  .table-wrap {
+    max-inline-size: 100%;
+    margin-block-end: var(--space-l);
+    overflow-x: auto;
+
+    > .data-table {
+      margin-block-end: 0;
+    }
+  }
+
   .data-table {
     margin-block-end: var(--space-l);
     background-color: var(--color-surface);

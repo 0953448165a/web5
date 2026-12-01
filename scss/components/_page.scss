@@ -1,0 +1,37 @@
+// ---------- Каркас сторінки: CSS Grid з іменованими областями ----------
+// Порядок областей збігається з порядком елементів у розмітці:
+// header → main → footer. Посилання «Перейти до вмісту» має
+// position: absolute, тому не стає елементом сітки.
+@layer components {
+  .page {
+    display: grid;
+    // Стовпець може стискатися менше за найширший неподільний вміст
+    // (minmax(0, 1fr) замість 1fr), тож довгі слова й таблиці
+    // не розширюють сторінку.
+    grid-template-columns: minmax(0, 1fr);
+    // Середній рядок забирає весь вільний простір по висоті —
+    // підвал притиснутий до низу вікна на коротких сторінках.
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+      'header'
+      'main'
+      'footer';
+    min-block-size: 100dvh;
+  }
+
+  .page__header {
+    grid-area: header;
+  }
+
+  // Основний вміст: обмежена ширина, центрування по горизонталі
+  .page__main {
+    grid-area: main;
+    inline-size: 100%;
+    max-inline-size: var(--page-max);
+    margin-inline: auto;
+  }
+
+  .page__footer {
+    grid-area: footer;
+  }
+}

@@ -149,6 +149,16 @@
     max-inline-size: var(--measure);
   }
 
+  // На сторінці «Про проєкт» main одночасно є областю каркаса:
+  // ширина області як на інших сторінках, а рядки тексту обмежені
+  .page__main.page-text {
+    max-inline-size: var(--page-max);
+
+    > * {
+      max-inline-size: var(--measure);
+    }
+  }
+
   // ---- Ілюстрація з підписом ----
   .figure {
     margin: 0 0 var(--space-m);
