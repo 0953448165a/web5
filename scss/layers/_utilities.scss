@@ -1,5 +1,11 @@
 // ---------- ШАР utilities: допоміжні класи ----------
 @layer utilities {
+  // Атрибут hidden має перемагати display з шару components
+  // (наприклад, display: grid або flex): правило в останньому шарі
+  [hidden] {
+    display: none;
+  }
+
   .visually-hidden {
     position: absolute;
     inline-size: 1px;

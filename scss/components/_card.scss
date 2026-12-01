@@ -6,7 +6,7 @@
   // на одних горизонталях незалежно від довжини тексту.
   .card {
     display: grid;
-    grid-row: span 5;
+    grid-row: span 7;
     grid-template-rows: subgrid;
     row-gap: var(--space-s);
     position: relative; // опора для декоративного ::before
@@ -96,7 +96,8 @@
     padding: 0;
     list-style: none;
   }
-  .card__weight {
+  .card__weight,
+  .card__price-item {
     display: inline-block;
     padding-block: var(--space-xs);
     padding-inline: var(--space-s);
@@ -123,6 +124,75 @@
 
     &:is([data-hypoallergenic='false'], [data-apartment='false']) {
       color: var(--color-text-muted);
+    }
+  }
+
+  // ---- Стан «недоступно» (data-available з даних) ----
+  .card[data-available='false'] .card__image {
+    filter: grayscale(1);
+    opacity: 0.7;
+  }
+
+  .card__status[data-available='false'] {
+    color: var(--color-error);
+    font-weight: 600;
+  }
+
+  // ---- Дії картки (ЛР №8): гнучкий рядок кнопок ----
+  .card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: start;
+    gap: var(--space-s);
+  }
+
+  .card__more {
+    margin-inline-start: auto;
+    font-weight: 600;
+  }
+
+  // Кнопка-перемикач «У вибране»: стан з атрибута aria-pressed
+  .card__favorite {
+    &::before {
+      content: '\2606\00a0'; // порожня зірка
+    }
+
+    &[aria-pressed='true'] {
+      background-color: var(--color-accent);
+      border-color: var(--color-accent);
+      color: var(--color-on-accent);
+
+      &::before {
+        content: '\2605\00a0'; // зафарбована зірка: стан не лише кольором
+      }
+    }
+  }
+
+  // Кнопка розгортання опису: стан з атрибута aria-expanded
+  [data-action='toggle-description'] {
+    &::after {
+      content: '\00a0\25BE'; // стрілка вниз
+    }
+
+    &[aria-expanded='true'] {
+      background-color: var(--color-surface-alt);
+      border-color: var(--color-text);
+
+      &::after {
+        content: '\00a0\25B4'; // стрілка вгору
+      }
+    }
+  }
+
+  .card__description {
+    padding: var(--space-s) var(--space-m);
+    background-color: var(--color-surface-alt);
+    border-inline-start: 4px solid var(--color-accent);
+    border-radius: var(--radius-s);
+
+    p {
+      margin: 0;
     }
   }
 }

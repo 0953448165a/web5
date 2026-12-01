@@ -364,7 +364,7 @@
 @layer components {
   .card {
     display: grid;
-    grid-row: span 5;
+    grid-row: span 7;
     grid-template-rows: subgrid;
     row-gap: var(--space-s);
     position: relative;
@@ -432,7 +432,8 @@
     padding: 0;
     list-style: none;
   }
-  .card__weight {
+  .card__weight,
+  .card__price-item {
     display: inline-block;
     padding-block: var(--space-xs);
     padding-inline: var(--space-s);
@@ -456,6 +457,55 @@
   }
   .card__status:is([data-hypoallergenic=false], [data-apartment=false]) {
     color: var(--color-text-muted);
+  }
+  .card[data-available=false] .card__image {
+    filter: grayscale(1);
+    opacity: 0.7;
+  }
+  .card__status[data-available=false] {
+    color: var(--color-error);
+    font-weight: 600;
+  }
+  .card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: start;
+    gap: var(--space-s);
+  }
+  .card__more {
+    margin-inline-start: auto;
+    font-weight: 600;
+  }
+  .card__favorite::before {
+    content: "☆ ";
+  }
+  .card__favorite[aria-pressed=true] {
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  .card__favorite[aria-pressed=true]::before {
+    content: "★ ";
+  }
+  [data-action=toggle-description]::after {
+    content: " ▾";
+  }
+  [data-action=toggle-description][aria-expanded=true] {
+    background-color: var(--color-surface-alt);
+    border-color: var(--color-text);
+  }
+  [data-action=toggle-description][aria-expanded=true]::after {
+    content: " ▴";
+  }
+  .card__description {
+    padding: var(--space-s) var(--space-m);
+    background-color: var(--color-surface-alt);
+    border-inline-start: 4px solid var(--color-accent);
+    border-radius: var(--radius-s);
+  }
+  .card__description p {
+    margin: 0;
   }
 }
 @layer components {
@@ -548,7 +598,7 @@
   }
   .catalog__item {
     display: grid;
-    grid-row: span 5;
+    grid-row: span 7;
     grid-template-rows: subgrid;
     row-gap: var(--space-s);
   }
@@ -951,6 +1001,21 @@
     background-color: var(--color-surface-alt);
     border-color: var(--color-text);
   }
+  .button--small {
+    padding-block: 0.35em;
+    padding-inline: 0.8em;
+    font-size: 0.9375rem;
+  }
+  .button--ghost {
+    background-color: transparent;
+    border-color: var(--color-border);
+    color: var(--color-text);
+    font-weight: 600;
+  }
+  .button--ghost:hover {
+    background-color: var(--color-surface-alt);
+    border-color: var(--color-text);
+  }
   @media (prefers-reduced-motion: no-preference) {
     .button {
       transition: background-color 0.15s ease, border-color 0.15s ease;
@@ -958,6 +1023,9 @@
   }
 }
 @layer utilities {
+  [hidden] {
+    display: none;
+  }
   .visually-hidden {
     position: absolute;
     inline-size: 1px;

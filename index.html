@@ -7,6 +7,7 @@
   <meta name="description" content="Каталог порід тварин: собаки, коти та кролики з вагою та розмірною групою.">
   <link rel="icon" href="images/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/main.css">
+  <script type="module" src="js/main.js"></script>
 </head>
 <body class="page">
   <a class="skip-link" href="#main">Перейти до вмісту</a>
@@ -26,7 +27,7 @@
   </header>
   <main class="page__main" id="main">
     <h1>Каталог порід</h1>
-    <p>На цьому етапі сторінка деталей існує лише для породи «Лабрадор-ретривер».</p>
+    <p>Картки каталогу формуються з масиву даних засобами JavaScript; сторінка деталей показує будь-яку породу за параметром <code>id</code> в адресі.</p>
     <section aria-labelledby="catalog-title">
       <h2 id="catalog-title">Породи</h2>
       <form class="filters" id="catalog-filters" action="index.html" method="get" aria-label="Фільтри каталогу">
@@ -57,136 +58,39 @@
           <button class="button" type="reset">Скинути</button>
         </div>
       </form>
-      <ul class="catalog__list">
+      <noscript>
+        <p class="catalog__empty">Каталог формується засобами JavaScript. Увімкніть JavaScript у браузері, щоб побачити породи.</p>
+      </noscript>
+      <ul class="catalog__list" id="catalog-list"></ul>
+      <template id="card-template">
         <li class="catalog__item">
           <article class="card">
-            <img class="card__image" src="images/dog.svg" alt="Ілюстрація: собаки" width="400" height="300" loading="lazy">
-            <h3 class="card__title"><a href="details.html">Лабрадор-ретривер</a></h3>
+            <img class="card__image" src="images/dog.svg" alt="" width="400" height="300" loading="lazy">
+            <h3 class="card__title"></h3>
             <p class="card__meta">
-              <span class="badge" data-category="dogs">Собаки</span>
-              <span class="badge" data-size="large">Розмірна група: велика</span>
+              <span class="badge card__category"></span>
+              <span class="badge card__size"></span>
             </p>
-            <p class="card__text">Доброзичливий, урівноважений і дуже товариський. Легко навчається, любить воду та активні ігри з усією родиною.</p>
+            <p class="card__text"></p>
             <ul class="card__facts">
-              <li class="card__weight"><strong>Середня вага:</strong> 29.0 кг</li>
-              <li class="card__status" data-apartment="true"><strong>Для квартири:</strong> так</li>
-              <li class="card__status" data-hypoallergenic="false"><strong>Гіпоалергенна:</strong> ні</li>
+              <li class="card__price-item"><strong>Ціна:</strong> <data class="card__price" value="0"></data></li>
+              <li class="card__status"><strong>Середня вага:</strong> <data class="card__weight-value" value="0"></data></li>
+              <li class="card__status card__apartment"><strong>Для квартири:</strong> <span class="card__apartment-value"></span></li>
+              <li class="card__status card__hypoallergenic"><strong>Гіпоалергенна:</strong> <span class="card__hypoallergenic-value"></span></li>
+              <li class="card__status card__available"><strong>Молодняк:</strong> <span class="card__available-value"></span></li>
+              <li class="card__status card__added"><strong>Додано:</strong> <time class="card__date" datetime="2024-01-01"></time></li>
             </ul>
+            <div class="card__actions">
+              <button class="button button--small button--ghost card__favorite" type="button" data-action="favorite" aria-pressed="false">У вибране</button>
+              <button class="button button--small button--ghost" type="button" data-action="toggle-description" aria-expanded="false" aria-controls="card-description">Показати опис</button>
+              <a class="card__more" href="details.html">Детальніше<span class="visually-hidden card__more-title"></span></a>
+            </div>
+            <div class="card__description" id="card-description" hidden>
+              <p class="card__description-text"></p>
+            </div>
           </article>
         </li>
-        <li class="catalog__item">
-          <article class="card">
-            <img class="card__image" src="images/dog.svg" alt="Ілюстрація: собаки" width="400" height="300" loading="lazy">
-            <h3 class="card__title">Німецька вівчарка</h3>
-            <p class="card__meta">
-              <span class="badge" data-category="dogs">Собаки</span>
-              <span class="badge" data-size="large">Розмірна група: велика</span>
-            </p>
-            <p class="card__text">Розумна, уважна й віддана господарю. Потребує щоденних занять і послідовного виховання.</p>
-            <ul class="card__facts">
-              <li class="card__weight"><strong>Середня вага:</strong> 32.0 кг</li>
-              <li class="card__status" data-apartment="false"><strong>Для квартири:</strong> ні</li>
-              <li class="card__status" data-hypoallergenic="false"><strong>Гіпоалергенна:</strong> ні</li>
-            </ul>
-          </article>
-        </li>
-        <li class="catalog__item">
-          <article class="card">
-            <img class="card__image" src="images/dog.svg" alt="Ілюстрація: собаки" width="400" height="300" loading="lazy">
-            <h3 class="card__title">Чихуахуа</h3>
-            <p class="card__meta">
-              <span class="badge" data-category="dogs">Собаки</span>
-              <span class="badge" data-size="small">Розмірна група: мала</span>
-            </p>
-            <p class="card__text">Сміливий і прив’язаний до однієї людини.</p>
-            <ul class="card__facts">
-              <li class="card__weight"><strong>Середня вага:</strong> 2.5 кг</li>
-              <li class="card__status" data-apartment="true"><strong>Для квартири:</strong> так</li>
-              <li class="card__status" data-hypoallergenic="true"><strong>Гіпоалергенна:</strong> так</li>
-            </ul>
-          </article>
-        </li>
-        <li class="catalog__item">
-          <article class="card">
-            <img class="card__image" src="images/dog.svg" alt="Ілюстрація: собаки" width="400" height="300" loading="lazy">
-            <h3 class="card__title">Джек-рассел-тер’єр</h3>
-            <p class="card__meta">
-              <span class="badge" data-category="dogs">Собаки</span>
-              <span class="badge" data-size="small">Розмірна група: мала</span>
-            </p>
-            <p class="card__text">Енергійний мисливець із невичерпною цікавістю. Без фізичного навантаження нудьгує й шукає собі заняття сам — найчастіше в саду чи на дивані.</p>
-            <ul class="card__facts">
-              <li class="card__weight"><strong>Середня вага:</strong> 6.5 кг</li>
-              <li class="card__status" data-apartment="true"><strong>Для квартири:</strong> так</li>
-              <li class="card__status" data-hypoallergenic="false"><strong>Гіпоалергенна:</strong> ні</li>
-            </ul>
-          </article>
-        </li>
-        <li class="catalog__item">
-          <article class="card">
-            <img class="card__image" src="images/cat.svg" alt="Ілюстрація: коти" width="400" height="300" loading="lazy">
-            <h3 class="card__title">Мейн-кун</h3>
-            <p class="card__meta">
-              <span class="badge" data-category="cats">Коти</span>
-              <span class="badge" data-size="large">Розмірна група: велика</span>
-            </p>
-            <p class="card__text">Спокійний лагідний велетень, добре ладнає з дітьми та іншими тваринами.</p>
-            <ul class="card__facts">
-              <li class="card__weight"><strong>Середня вага:</strong> 7.5 кг</li>
-              <li class="card__status" data-apartment="true"><strong>Для квартири:</strong> так</li>
-              <li class="card__status" data-hypoallergenic="false"><strong>Гіпоалергенна:</strong> ні</li>
-            </ul>
-          </article>
-        </li>
-        <li class="catalog__item">
-          <article class="card">
-            <img class="card__image" src="images/cat.svg" alt="Ілюстрація: коти" width="400" height="300" loading="lazy">
-            <h3 class="card__title">Британська короткошерста</h3>
-            <p class="card__meta">
-              <span class="badge" data-category="cats">Коти</span>
-              <span class="badge" data-size="medium">Розмірна група: середня</span>
-            </p>
-            <p class="card__text">Незалежна та врівноважена, не любить, коли її довго тримають на руках.</p>
-            <ul class="card__facts">
-              <li class="card__weight"><strong>Середня вага:</strong> 5.5 кг</li>
-              <li class="card__status" data-apartment="true"><strong>Для квартири:</strong> так</li>
-              <li class="card__status" data-hypoallergenic="false"><strong>Гіпоалергенна:</strong> ні</li>
-            </ul>
-          </article>
-        </li>
-        <li class="catalog__item">
-          <article class="card">
-            <img class="card__image" src="images/cat.svg" alt="Ілюстрація: коти" width="400" height="300" loading="lazy">
-            <h3 class="card__title">Бенгальська кішка</h3>
-            <p class="card__meta">
-              <span class="badge" data-category="cats">Коти</span>
-              <span class="badge" data-size="medium">Розмірна група: середня</span>
-            </p>
-            <p class="card__text">Дуже активна й допитлива: любить висоту, воду та ігри з предметами. Потребує уваги та простору для лазіння.</p>
-            <ul class="card__facts">
-              <li class="card__weight"><strong>Середня вага:</strong> 5.0 кг</li>
-              <li class="card__status" data-apartment="true"><strong>Для квартири:</strong> так</li>
-              <li class="card__status" data-hypoallergenic="true"><strong>Гіпоалергенна:</strong> так</li>
-            </ul>
-          </article>
-        </li>
-        <li class="catalog__item">
-          <article class="card">
-            <img class="card__image" src="images/rabbit.svg" alt="Ілюстрація: кролики" width="400" height="300" loading="lazy">
-            <h3 class="card__title">Фландрський гігант</h3>
-            <p class="card__meta">
-              <span class="badge" data-category="rabbits">Кролики</span>
-              <span class="badge" data-size="large">Розмірна група: велика</span>
-            </p>
-            <p class="card__text">Спокійний і терплячий кролик-велетень.</p>
-            <ul class="card__facts">
-              <li class="card__weight"><strong>Середня вага:</strong> 6.0 кг</li>
-              <li class="card__status" data-apartment="false"><strong>Для квартири:</strong> ні</li>
-              <li class="card__status" data-hypoallergenic="false"><strong>Гіпоалергенна:</strong> ні</li>
-            </ul>
-          </article>
-        </li>
-      </ul>
+      </template>
     </section>
   </main>
   <footer class="site-footer page__footer">
