@@ -83,3 +83,50 @@ export function applyFilters(items, state) {
   return filterByCategory(filterByQuery(items, state.query), state.category)
     .toSorted(getComparator(state.sort));
 }
+
+// ---------- Статистика ----------
+// Один прохід reduce. Для порожнього масиву — null замість NaN
+// і нескінченностей: граничний випадок обробляє обчислення, а не відображення.
+
+export function calculateStats(items) {
+  const initial = { count: 0, total: 0, lightest: null, heaviest: null, hypoallergenic: 0 };
+  const acc = items.reduce((result, item) => ({
+    count: result.count + 1,
+    total: result.total + item.weight,
+    lightest: result.lightest === null || item.weight < result.lightest.weight ? item : result.lightest,
+    heaviest: result.heaviest === null || item.weight > result.heaviest.weight ? item : result.heaviest,
+    hypoallergenic: result.hypoallergenic + (item.hypoallergenic ? 1 : 0),
+  }), initial);
+
+  const pick = (item) => (item === null ? null : { title: item.title, weight: item.weight });
+  return {
+    count: acc.count,
+    averageWeight: acc.count === 0 ? null : acc.total / acc.count,
+    min: acc.lightest === null ? null : acc.lightest.weight,
+    max: acc.heaviest === null ? null : acc.heaviest.weight,
+    lightest: pick(acc.lightest),
+    heaviest: pick(acc.heaviest),
+    hypoallergenic: acc.hypoallergenic,
+  };
+}
+
+// Кількість позицій за значенням поля; keys — перелік ключів,
+// які мають бути в результаті навіть з нулем (категорія без позицій)
+export function countBy(items, field, keys = []) {
+  const initial = Object.fromEntries(keys.map((key) => [key, 0]));
+  return items.reduce((result, item) => ({
+    ...result,
+    [item[field]]: (result[item[field]] ?? 0) + 1,
+  }), initial);
+}
+
+export const CATEGORY_KEYS = ['dogs', 'cats', 'rabbits', 'other'];
+export const SIZE_KEYS = ['small', 'medium', 'large'];
+
+export function countByCategory(items) {
+  return countBy(items, 'category', CATEGORY_KEYS);
+}
+
+export function countBySizeGroup(items) {
+  return countBy(items, 'sizeGroup', SIZE_KEYS);
+}

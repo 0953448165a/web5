@@ -65,3 +65,18 @@ export function parseIdParam(search) {
 export function buildPageTitle(title, project = 'Породи тварин') {
   return `${title} — ${project}`;
 }
+
+const averageFormat = new Intl.NumberFormat('uk-UA', {
+  style: 'unit',
+  unit: 'kilogram',
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
+
+// Середнє значення округлюється засобами Intl; null → прочерк
+export function formatAverageWeight(value) {
+  return value === null ? '—' : averageFormat.format(value);
+}
+
+export const CATEGORY_LABELS = { all: 'Усі', dogs: 'Собаки', cats: 'Коти', rabbits: 'Кролики', other: 'Інше' };
+export const SIZE_LABELS = { small: 'мала', medium: 'середня', large: 'велика' };
