@@ -3,7 +3,7 @@
 // усе потрібне отримує через параметри, повертає готовий елемент.
 // Дані виводяться лише через textContent, атрибути й властивості.
 
-import { buildDetailsUrl } from './format.js';
+import { buildDetailsUrl, formatDate, formatPrice, formatWeight } from './format.js';
 
 const CATEGORY_LABELS = { dogs: 'Собаки', cats: 'Коти', rabbits: 'Кролики', other: 'Інше' };
 const SIZE_LABELS = { small: 'мала', medium: 'середня', large: 'велика' };
@@ -35,11 +35,11 @@ export function createCard(item, template, baseUrl) {
 
   const price = card.querySelector('.card__price');
   price.value = String(item.price);
-  price.textContent = `${item.price} грн`;
+  price.textContent = formatPrice(item.price);
 
   const weight = card.querySelector('.card__weight-value');
   weight.value = String(item.weight);
-  weight.textContent = `${item.weight} кг`;
+  weight.textContent = formatWeight(item.weight);
 
   const apartment = card.querySelector('.card__apartment');
   apartment.dataset.apartment = String(item.apartmentFriendly);
@@ -55,7 +55,7 @@ export function createCard(item, template, baseUrl) {
 
   const date = card.querySelector('.card__date');
   date.dateTime = item.addedAt;
-  date.textContent = item.addedAt;
+  date.textContent = formatDate(item.addedAt);
 
   // Опис: id блоку будується з id позиції, тож він унікальний на сторінці
   const descriptionId = `description-${item.id}`;
