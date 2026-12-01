@@ -5,9 +5,16 @@ import { breeds } from './data.js';
 import { requireElement } from './dom.js';
 import { BREED_DEPENDENCIES, BREED_RULES } from './validators.js';
 import { attachLiveValidation, clearFormErrors, handleSummaryClick, renderErrorSummary, validateForm } from './form-validation.js';
+import { formDataToItem } from './form-data.js';
+import { renderPreview, toPreviewItem } from './preview.js';
 
 const form = requireElement('#breed-form');
 const summary = requireElement('#breed-form-summary');
+const status = requireElement('#breed-form-status');
+const preview = requireElement('#breed-preview');
+const previewList = requireElement('#breed-preview-list');
+const previewJson = requireElement('#breed-preview-json');
+const template = requireElement('#card-template');
 
 // Прогресивне покращення: без скрипта працює вбудована валідація браузера
 form.noValidate = true;
@@ -23,12 +30,20 @@ form.addEventListener('submit', (event) => {
   event.preventDefault();
   const errors = validateForm(form, BREED_RULES, getContext());
   if (errors.length > 0) {
+    status.textContent = '';
     renderErrorSummary(summary, errors);
     return;
   }
   clearFormErrors(form, summary);
+
+  const formData = new FormData(form);
+  const item = formDataToItem(formData, { id: crypto.randomUUID() });
+  renderPreview({ preview, list: previewList, json: previewJson, template },
+    toPreviewItem(item, formData.get('image')), item, window.location.href);
+  status.textContent = `Породу «${item.title}» підготовлено до додавання. Попередній перегляд — нижче.`;
 });
 
 form.addEventListener('reset', () => {
   clearFormErrors(form, summary);
+  status.textContent = '';
 });
