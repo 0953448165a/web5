@@ -378,19 +378,32 @@
   }
   .card__image {
     display: block;
+    inline-size: 100%;
+    aspect-ratio: 4/3;
     margin-block-end: var(--space-m);
     border-radius: var(--radius-s);
+    object-fit: cover;
   }
   .card__title {
     margin-block-end: var(--space-s);
     color: var(--color-text);
     font-size: 1.25rem;
   }
+  .card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-block-end: var(--space-s);
+  }
+  .card__text {
+    margin-block-end: var(--space-m);
+    color: var(--color-text-muted);
+  }
   .card__facts {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-xs);
+    gap: var(--space-xs) var(--space-m);
     margin: 0;
     margin-block-start: auto;
     padding: 0;
@@ -502,15 +515,26 @@
     outline: 3px solid var(--color-focus);
     outline-offset: 2px;
   }
-  .catalog {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: stretch;
-    gap: var(--space-m);
+  .catalog__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: var(--space-l) var(--space-m);
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
-  .catalog > .card {
-    flex: 1 1 16rem;
-    max-inline-size: 24rem;
+  .catalog__item {
+    display: grid;
+  }
+  .catalog__empty {
+    grid-column: 1/-1;
+    padding: var(--space-l);
+    background-color: var(--color-surface);
+    border: 2px dashed var(--color-border);
+    border-radius: var(--radius-card);
+    color: var(--color-text-muted);
+    font-size: 1.125rem;
+    text-align: center;
   }
   .breed {
     display: flex;

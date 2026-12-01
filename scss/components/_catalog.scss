@@ -97,17 +97,36 @@
     outline-offset: 2px;
   }
 
-  // ---- Перелік карток (тимчасово Flexbox; у ЛР №7 буде Grid) ----
-  .catalog {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: stretch;
-    gap: var(--space-m);
+  // ---- Сітка каталогу (Grid замість рядів Flexbox з ЛР №6) ----
+  // Стовпців стільки, скільки вміщується (щонайменше 17rem кожен);
+  // auto-fill зберігає порожні стовпці, тож картки останнього
+  // неповного ряду мають ту саму ширину, що й у повних рядах.
+  // min(100%, 17rem) — без переповнення на екрані 320px.
+  .catalog__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: var(--space-l) var(--space-m);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
 
-    > .card {
-      flex: 1 1 16rem;
-      max-inline-size: 24rem;
-    }
+  // Елемент списку розтягує картку на всю висоту клітинки
+  .catalog__item {
+    display: grid;
+  }
+
+  // Порожній стан займає всю ширину сітки за будь-якої кількості
+  // стовпців; 1 / -1 не створює зайвих доріжок неявної сітки
+  .catalog__empty {
+    grid-column: 1 / -1;
+    padding: var(--space-l);
+    background-color: var(--color-surface);
+    border: 2px dashed var(--color-border);
+    border-radius: var(--radius-card);
+    color: var(--color-text-muted);
+    font-size: 1.125rem;
+    text-align: center;
   }
 
   // ---- Сторінка деталей: зображення й характеристики поруч ----
