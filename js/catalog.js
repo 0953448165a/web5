@@ -1,6 +1,7 @@
 // Рендер каталогу: замінює вміст списку одним викликом replaceChildren.
 import { createCard } from './card.js';
 import { createHighlightedText } from './highlight.js';
+import { requireElement } from './dom.js';
 // Порожній стан — окремий елемент списку без класу catalog__item,
 // тож підсітка картки на нього не поширюється; у сітці ЛР №7 для нього
 // вже є правило grid-column: 1 / -1.
@@ -28,20 +29,21 @@ export function createFilteredEmptyState({ query, categoryLabel, formId }) {
     item.append(text, reset);
     return item;
 }
-// context: { query, categoryLabel, formId, totalCount } — для виділення й порожнього стану.
-// Повертає кількість відрендерених карток.
-export function renderCatalog(list, items, template, baseUrl, context = {}) {
+// context — для виділення й порожнього стану; null — без них (попередній
+// перегляд). Повертає кількість відрендерених карток.
+export function renderCatalog(list, items, template, baseUrl, context = null) {
     if (items.length === 0) {
-        const empty = context.totalCount === 0 || context.formId === undefined
+        const empty = context === null || context.totalCount === 0
             ? createEmptyState()
             : createFilteredEmptyState(context);
         list.replaceChildren(empty);
         return 0;
     }
-    const query = context.query ?? '';
+    const query = context?.query ?? '';
     const cards = items.map((item) => {
         const card = createCard(item, template, baseUrl);
-        card.querySelector('.card__title').replaceChildren(...createHighlightedText(item.title, query));
+        requireElement('.card__title', HTMLHeadingElement, card)
+            .replaceChildren(...createHighlightedText(item.title, query));
         return card;
     });
     list.replaceChildren(...cards);
