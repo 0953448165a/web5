@@ -185,15 +185,27 @@ export function findById<T extends { readonly id: number }>(
   return items.find((item) => item.id === id);
 }
 
+// Ідентифікатор з адреси чи форми: лише ціле додатне число
+export function parseId(raw: string): number | null {
+  return /^[1-9][0-9]{0,8}$/.test(raw) ? Number(raw) : null;
+}
+
 // Розрізнюване об'єднання: поле status визначає, які ще поля є в об'єкті.
 // У гілці 'not-found' поля item немає — звернутися до нього не вийде.
+// id — рядок з адреси як є (string | null): перевірка — тут, на межі.
 export type LookupResult =
   | { status: 'found'; item: Breed }
-  | { status: 'not-found'; id: number | null };
+  | { status: 'not-found'; id: string | null };
 
-export function lookupItem(items: readonly Breed[], id: number | null): LookupResult {
-  const item = id === null ? undefined : findById(items, id);
+export function lookupItem(items: readonly Breed[], id: string | null): LookupResult {
+  const numericId = id === null ? null : parseId(id);
+  const item = numericId === null ? undefined : findById(items, numericId);
   return item === undefined
     ? { status: 'not-found', id }
     : { status: 'found', item };
+}
+
+// Наступний вільний ідентифікатор для нової породи (до появи сервера, ЛР №15)
+export function nextId(items: readonly Breed[]): number {
+  return items.reduce((max, item) => Math.max(max, item.id), 0) + 1;
 }

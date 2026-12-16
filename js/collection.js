@@ -119,10 +119,19 @@ export function countBySizeGroup(items) {
 export function findById(items, id) {
     return items.find((item) => item.id === id);
 }
+// Ідентифікатор з адреси чи форми: лише ціле додатне число
+export function parseId(raw) {
+    return /^[1-9][0-9]{0,8}$/.test(raw) ? Number(raw) : null;
+}
 export function lookupItem(items, id) {
-    const item = id === null ? undefined : findById(items, id);
+    const numericId = id === null ? null : parseId(id);
+    const item = numericId === null ? undefined : findById(items, numericId);
     return item === undefined
         ? { status: 'not-found', id }
         : { status: 'found', item };
+}
+// Наступний вільний ідентифікатор для нової породи (до появи сервера, ЛР №15)
+export function nextId(items) {
+    return items.reduce((max, item) => Math.max(max, item.id), 0) + 1;
 }
 //# sourceMappingURL=collection.js.map

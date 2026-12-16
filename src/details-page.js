@@ -3,7 +3,8 @@
 
 import { breeds } from './data.js';
 import { requireElement } from './dom.js';
-import { buildPageTitle, parseIdParam } from './format.js';
+import { buildPageTitle } from './format.js';
+import { readItemId } from './form-values.js';
 import { renderDetails, renderNotFound } from './details.js';
 import { lookupItem } from './collection.js';
 
@@ -15,7 +16,7 @@ const codeField = requireElement('#breed-code-field');
 
 // Пошук — чиста функція lookupItem (src/collection.ts) з результатом
 // { status: 'found', item } | { status: 'not-found', id }
-const result = lookupItem(breeds, parseIdParam(window.location.search));
+const result = lookupItem(breeds, readItemId(window.location.search));
 
 if (result.status === 'not-found') {
   renderNotFound(root, new URL('index.html', window.location.href).href);
