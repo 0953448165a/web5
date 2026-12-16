@@ -1,15 +1,27 @@
 // Дії користувача в картках каталогу.
 // Один делегований обробник на списку обробляє клацання з усіх карток,
 // зокрема з тих, що з'являться після наступного рендеру.
+// Значення data-action — рядок; набір дій — перелік as const,
+// тип-об'єднання, функція-перевірка і вичерпний switch.
+export const CARD_ACTIONS = ['favorite', 'toggle-description'];
+// some з ===, а не includes: includes кортежу літералів не приймає string
+export function isCardAction(value) {
+    return CARD_ACTIONS.some((action) => action === value);
+}
 // Перемикач «У вибране»: стан зберігається в aria-pressed
 export function toggleFavorite(button) {
-    const pressed = button.getAttribute('aria-pressed') === 'true';
-    button.setAttribute('aria-pressed', String(!pressed));
+    const pressed = button.getAttribute('aria-pressed') !== 'true';
+    button.setAttribute('aria-pressed', String(pressed));
+    return pressed;
 }
 // Розгортання опису: aria-expanded на кнопці, hidden на блоці опису
 export function toggleDescription(button, card) {
-    const description = card.querySelector(`#${CSS.escape(button.getAttribute('aria-controls'))}`);
-    if (description === null) {
+    const controls = button.getAttribute('aria-controls');
+    if (controls === null) {
+        return;
+    }
+    const description = card.querySelector(`#${CSS.escape(controls)}`);
+    if (!(description instanceof HTMLElement)) {
         return;
     }
     const expanded = button.getAttribute('aria-expanded') === 'true';
@@ -25,24 +37,43 @@ export function countFavorites(list) {
 export function markFavorites(list, favoriteIds) {
     for (const button of list.querySelectorAll('[data-action="favorite"]')) {
         const card = button.closest('.card');
-        button.setAttribute('aria-pressed', String(favoriteIds.has(card.dataset.id)));
+        if (card instanceof HTMLElement) {
+            button.setAttribute('aria-pressed', String(favoriteIds.has(card.dataset.id ?? '')));
+        }
     }
 }
-// Створює обробник клацань; onFavoriteChange викликається після зміни вибраного
-export function createCatalogClickHandler({ onFavoriteChange = () => { } } = {}) {
-    return function handleCatalogClick(event) {
-        const button = event.target.closest('[data-action]');
-        if (button === null || !event.currentTarget.contains(button)) {
-            return;
+function runAction(action, button, card, options) {
+    switch (action) {
+        case 'favorite': {
+            const pressed = toggleFavorite(button);
+            options.onFavoriteChange(card.dataset.id ?? '', pressed);
+            break;
         }
-        const card = button.closest('.card');
-        if (button.dataset.action === 'favorite') {
-            toggleFavorite(button);
-            onFavoriteChange(card.dataset.id, button.getAttribute('aria-pressed') === 'true');
-        }
-        else if (button.dataset.action === 'toggle-description') {
+        case 'toggle-description':
             toggleDescription(button, card);
+            break;
+        default: {
+            const unreachable = action;
+            throw new Error(`Невідома дія ${String(unreachable)}`);
         }
-    };
+    }
+}
+// Делегований обробник. Контейнер передається параметром (через замикання
+// в точці входу), а не через event.currentTarget: так його тип відомий точно.
+// event.target має тип EventTarget | null — звужуємо instanceof перед closest.
+export function handleCatalogClick(event, list, options) {
+    if (!(event.target instanceof Element)) {
+        return;
+    }
+    const button = event.target.closest('[data-action]');
+    if (!(button instanceof HTMLButtonElement) || !list.contains(button)) {
+        return;
+    }
+    const card = button.closest('.card');
+    const action = button.dataset.action;
+    if (!(card instanceof HTMLElement) || !isCardAction(action)) {
+        return;
+    }
+    runAction(action, button, card, options);
 }
 //# sourceMappingURL=actions.js.map

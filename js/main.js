@@ -4,7 +4,7 @@
 import { breeds } from './data.js';
 import { requireElement } from './dom.js';
 import { renderCatalog } from './catalog.js';
-import { createCatalogClickHandler, markFavorites } from './actions.js';
+import { handleCatalogClick, markFavorites } from './actions.js';
 import { BREED_FORMS, CATEGORY_LABELS, formatFavorites, pluralize } from './format.js';
 import { applyFilters, calculateStats, countByCategory, countBySizeGroup } from './collection.js';
 import { DEFAULT_STATE, parseStateFromSearch, readFilterState, stateToSearch, writeFilterState } from './filters.js';
@@ -61,7 +61,7 @@ form.addEventListener('reset', () => {
         form.elements.query.focus();
     }
 });
-list.addEventListener('click', createCatalogClickHandler({
+list.addEventListener('click', (event) => handleCatalogClick(event, list, {
     onFavoriteChange: (id, pressed) => {
         if (pressed) {
             favoriteIds.add(id);
