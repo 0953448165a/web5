@@ -11,10 +11,9 @@ import type { FeedbackRequest } from './types/feedback-request.js';
 import type { Validator } from './types/validation.js';
 import { normalize } from './collection.js';
 
-// Нормалізація тексту: пробіли на краях і повтори пробілів.
-// null — відсутнє поле FormData (виклик із form-data.js).
-export function normalizeText(value: string | null): string {
-  return (value ?? '').trim().replace(/\s+/g, ' ');
+// Нормалізація тексту: пробіли на краях і повтори пробілів
+export function normalizeText(value: string): string {
+  return value.trim().replace(/\s+/g, ' ');
 }
 
 export interface TrimmedLengthOptions {

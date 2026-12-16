@@ -73,16 +73,6 @@ export function formatFavorites(count: number): string {
   return `У вибраному ${count} ${pluralize(count, BREED_FORMS)}`;
 }
 
-// Перевірка параметра id з адресного рядка: лише ціле додатне число.
-// Повертає число або null (параметра немає чи значення некоректне).
-export function parseIdParam(search: string): number | null {
-  const raw = new URLSearchParams(search).get('id');
-  if (raw === null || !/^[1-9][0-9]{0,8}$/.test(raw)) {
-    return null;
-  }
-  return Number(raw);
-}
-
 // Заголовок вкладки у форматі «Назва – Назва проєкту»
 export function buildPageTitle(title: string, project = 'Породи тварин'): string {
   return `${title} — ${project}`;
