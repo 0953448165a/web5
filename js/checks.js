@@ -7,6 +7,8 @@ import { DEFAULT_STATE } from './types/filter-state.js';
 import { applyFilters, calculateStats, countByCategory, countBySizeGroup, filterByCategory, filterByQuery, findById, getComparator, lookupItem, nextId, normalize, parseId, } from './collection.js';
 import { BREED_FORMS, buildDetailsUrl, categoryLabel, formatDate, formatPrice, pluralize, sizeGroupLabel, } from './format.js';
 import { debounce } from './debounce.js';
+import { formDataToItem } from './form-data.js';
+import { BREED_RULE_MAP } from './validators.js';
 import { parseStateFromSearch, readFilterState, stateToSearch } from './filters.js';
 import { isCategory, isCategoryFilter, isSizeGroup, isSortKey } from './guards.js';
 import { parseOptionalNumber, readFile, readItemId, readText } from './form-values.js';
@@ -120,6 +122,31 @@ function checkFilters() {
     check(parseStateFromSearch('?category=dogs&sort=hack').sort === 'title-asc', 'parseStateFromSearch: підроблене сортування');
     check(stateToSearch(DEFAULT_STATE) === '' && stateToSearch({ ...DEFAULT_STATE, category: 'cats' }) === '?category=cats', 'stateToSearch');
 }
+const VALID_BREED = {
+    title: '  Акіта   іну ', code: 'ak-014', category: 'dogs', sizeGroup: 'large', weight: '35.5',
+    lifespanMin: '10', lifespanMax: '14', price: '25000', addedAt: '2026-11-30',
+    imageAlt: '   ', temperament: ' Спокійна  й віддана ', description: '', hypoallergenic: 'yes',
+};
+function checkFormData() {
+    const result = formDataToItem(formDataFrom(VALID_BREED));
+    check(result.ok, 'formDataToItem: коректні дані → ok: true');
+    if (result.ok) {
+        const { item } = result;
+        check(item.title === 'Акіта іну' && item.temperament === 'Спокійна й віддана' && item.code === 'AK-014', 'formDataToItem: нормалізація пробілів і коду');
+        check(item.apartmentFriendly === false && item.hypoallergenic === true, 'formDataToItem: невідмічений прапорець → false');
+        check(item.weight === 35.5 && item.lifespanMin === 10 && item.lifespan === 12, 'formDataToItem: числа, lifespan — середнє');
+        check(item.imageCredit === null && item.image === 'images/dog.svg' && item.imageAlt === '', 'formDataToItem: null для відсутнього авторства, типове фото');
+    }
+    const badCategory = formDataToItem(formDataFrom({ ...VALID_BREED, category: 'dragons' }));
+    check(!badCategory.ok && badCategory.field === 'category', 'formDataToItem: некоректна категорія → field: category');
+    const badMin = formDataToItem(formDataFrom({ ...VALID_BREED, lifespanMin: 'десять' }));
+    check(!badMin.ok && badMin.field === 'lifespanMin', 'formDataToItem: мінімум не число → field: lifespanMin');
+    const badMax = formDataToItem(formDataFrom({ ...VALID_BREED, lifespanMax: '' }));
+    check(!badMax.ok && badMax.field === 'lifespanMax', 'formDataToItem: порожній максимум → field: lifespanMax');
+    const reversed = formDataToItem(formDataFrom({ ...VALID_BREED, lifespanMin: '15', lifespanMax: '9' }));
+    check(!reversed.ok && reversed.field === 'lifespanMax', 'formDataToItem: мінімум більший за максимум');
+    check(BREED_RULE_MAP.get('title')?.length === 2 && BREED_RULE_MAP.get('weight') === undefined, 'RULE_MAP: get для відомого й невідомого імені');
+}
 function checkDebounce() {
     return new Promise((resolve) => {
         const calls = [];
@@ -140,6 +167,7 @@ async function main() {
     checkGuards();
     checkFormValues();
     checkFilters();
+    checkFormData();
     await checkDebounce();
     check(breeds.length === 16, 'масив даних не змінено');
     console.log(`checks.js: виконано ${count} перевірок`);

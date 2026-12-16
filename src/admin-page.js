@@ -3,8 +3,10 @@
 
 import { breeds } from './data.js';
 import { requireElement } from './dom.js';
-import { BREED_DEPENDENCIES, BREED_RULES } from './validators.js';
-import { attachLiveValidation, clearFormErrors, handleSummaryClick, renderErrorSummary, validateForm } from './form-validation.js';
+import { BREED_DEPENDENCY_MAP, BREED_RULE_MAP } from './validators.js';
+import { attachLiveValidation, clearFormErrors, handleSummaryClick, renderErrorSummary, showErrorByName, validateForm } from './form-validation.js';
+import { nextId } from './collection.js';
+import { readFile } from './form-values.js';
 import { formDataToItem } from './form-data.js';
 import { renderPreview, toPreviewItem } from './preview.js';
 
@@ -23,12 +25,12 @@ form.noValidate = true;
 const today = new Date().toLocaleDateString('sv-SE');
 const getContext = () => ({ items: breeds, currentId: null, today });
 
-attachLiveValidation(form, { rules: BREED_RULES, getContext, dependencies: BREED_DEPENDENCIES });
+attachLiveValidation(form, { rules: BREED_RULE_MAP, getContext, dependencies: BREED_DEPENDENCY_MAP });
 summary.addEventListener('click', handleSummaryClick);
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
-  const errors = validateForm(form, BREED_RULES, getContext());
+  const errors = validateForm(form, BREED_RULE_MAP, getContext());
   if (errors.length > 0) {
     status.textContent = '';
     renderErrorSummary(summary, errors);
@@ -37,9 +39,15 @@ form.addEventListener('submit', (event) => {
   clearFormErrors(form, summary);
 
   const formData = new FormData(form);
-  const item = formDataToItem(formData, { id: crypto.randomUUID() });
+  const result = formDataToItem(formData);
+  if (!result.ok) {
+    status.textContent = '';
+    showErrorByName(form, result.field, result.message);
+    return;
+  }
+  const item = { ...result.item, id: nextId(breeds) };
   renderPreview({ preview, list: previewList, json: previewJson, template },
-    toPreviewItem(item, formData.get('image')), item, window.location.href);
+    toPreviewItem(item, readFile(formData, 'image')), item, window.location.href);
   status.textContent = `Породу «${item.title}» підготовлено до додавання. Попередній перегляд — нижче.`;
 });
 

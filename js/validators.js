@@ -90,4 +90,7 @@ export const FEEDBACK_RULES = {
     contactMethod: [trimmedLength(2, 40, { optional: true })],
     comment: [trimmedLength(10, 500, { optional: true })],
 };
+export const BREED_RULE_MAP = new Map(Object.entries(BREED_RULES));
+export const FEEDBACK_RULE_MAP = new Map(Object.entries(FEEDBACK_RULES));
+export const BREED_DEPENDENCY_MAP = new Map(Object.entries(BREED_DEPENDENCIES));
 //# sourceMappingURL=validators.js.map

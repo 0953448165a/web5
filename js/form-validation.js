@@ -1,24 +1,32 @@
 // Перевірка полів через Constraint Validation API та доступний показ помилок.
 // Функції отримують форму/поле, правила й контекст через параметри.
+import { getFields, getFieldByName, isFormField } from './form-fields.js';
 import { getNativeMessage } from './messages.js';
+export function getRules(rules, name) {
+    return rules.get(name) ?? [];
+}
 // Значення полів для правил залежності (рядки, як у формі)
 export function readValues(form) {
     const values = {};
-    for (const element of form.elements) {
-        if (element.name === '' || element.type === 'file') {
+    if (form === null) {
+        return values;
+    }
+    for (const field of getFields(form)) {
+        if (field.name === '' || field.type === 'file') {
             continue;
         }
-        if ((element.type === 'radio' || element.type === 'checkbox') && !element.checked) {
+        if (field instanceof HTMLInputElement && (field.type === 'radio' || field.type === 'checkbox') && !field.checked) {
             continue;
         }
-        values[element.name] = element.value;
+        values[field.name] = field.value;
     }
     return values;
 }
-// Чи бере поле участь у валідації (кнопки, fieldset, hidden — ні)
-export function isValidatable(element) {
-    return element.name !== '' && element.willValidate && element.type !== 'hidden'
-        && !['submit', 'reset', 'button'].includes(element.type);
+const BUTTON_TYPES = ['submit', 'reset', 'button'];
+// Чи бере поле участь у валідації (кнопки, hidden — ні)
+export function isValidatable(field) {
+    return field.name !== '' && field.willValidate && field.type !== 'hidden'
+        && !BUTTON_TYPES.includes(field.type);
 }
 // Перевірка одного поля: спершу вбудовані обмеження, потім власні правила.
 // Власне повідомлення спершу очищується — інакше поле лишиться некоректним.
@@ -29,7 +37,7 @@ export function validateField(field, rules, context) {
         return nativeMessage;
     }
     const fieldContext = { ...context, values: readValues(field.form) };
-    for (const rule of rules[field.name] ?? []) {
+    for (const rule of getRules(rules, field.name)) {
         const message = rule(field.value, fieldContext);
         if (message !== '') {
             field.setCustomValidity(message);
@@ -38,18 +46,22 @@ export function validateField(field, rules, context) {
     }
     return '';
 }
-// Для групи перемикачів/прапорців — помилка біля <fieldset>
+// Для групи перемикачів — помилка біля <fieldset>
 function describedSource(field) {
-    return field.type === 'radio' ? field.closest('fieldset') : field;
+    return field.type === 'radio' ? field.closest('fieldset') ?? field : field;
 }
 function getErrorElement(field) {
     const source = describedSource(field);
     const id = (source.getAttribute('aria-describedby') ?? '').split(/\s+/).find((token) => token.endsWith('-error'));
-    return id ? field.ownerDocument.getElementById(id) : null;
+    return id === undefined ? null : field.ownerDocument.getElementById(id);
 }
 // Елементи, яким ставимо aria-invalid (для групи перемикачів — усі перемикачі)
 function invalidTargets(field) {
-    return field.type === 'radio' ? [...field.form.elements[field.name]] : [field];
+    const group = field.type === 'radio' ? field.form?.elements.namedItem(field.name) : null;
+    if (group instanceof RadioNodeList) {
+        return Array.from(group).filter((node) => node instanceof HTMLInputElement);
+    }
+    return [field];
 }
 export function showFieldError(field, message) {
     const error = getErrorElement(field);
@@ -88,11 +100,11 @@ export function checkField(field, rules, context) {
 // Перше поле кожної групи (перемикачі з однаковим name — одна перевірка)
 export function getFormFields(form) {
     const seen = new Set();
-    return [...form.elements].filter((element) => {
-        if (!isValidatable(element) || seen.has(element.name)) {
+    return getFields(form).filter((field) => {
+        if (!isValidatable(field) || seen.has(field.name)) {
             return false;
         }
-        seen.add(element.name);
+        seen.add(field.name);
         return true;
     });
 }
@@ -107,17 +119,26 @@ export function clearFormErrors(form, summary) {
         field.setCustomValidity('');
         clearFieldError(field);
     }
-    if (summary) {
+    if (summary !== null) {
         summary.hidden = true;
         summary.replaceChildren();
     }
 }
+// Помилка розбору даних (ParseResult з ok: false) — біля поля за його name
+export function showErrorByName(form, name, message) {
+    const field = getFieldByName(form, name);
+    if (field !== null) {
+        field.setCustomValidity(message);
+        showFieldError(field, message);
+    }
+    return field;
+}
 function fieldLabel(field) {
     if (field.type === 'radio') {
-        return field.closest('fieldset')?.querySelector('legend')?.textContent.trim() ?? field.name;
+        return field.closest('fieldset')?.querySelector('legend')?.textContent?.trim() ?? field.name;
     }
     const label = field.labels?.[0];
-    return label ? label.textContent.replace(/\s*\*$/, '').trim() : field.name;
+    return label === undefined ? field.name : (label.textContent ?? '').replace(/\s*\*$/, '').trim();
 }
 // Зведення помилок перед формою: заголовок із кількістю і посилання на поля
 export function renderErrorSummary(summary, errors) {
@@ -141,8 +162,11 @@ export function renderErrorSummary(summary, errors) {
 }
 // Перехід за посиланням зведення: фокус саме на поле (зокрема на перемикач групи)
 export function handleSummaryClick(event) {
+    if (!(event.target instanceof Element)) {
+        return;
+    }
     const link = event.target.closest('a[data-field-id]');
-    if (link === null) {
+    if (!(link instanceof HTMLAnchorElement) || link.dataset.fieldId === undefined) {
         return;
     }
     const field = link.ownerDocument.getElementById(link.dataset.fieldId);
@@ -151,22 +175,27 @@ export function handleSummaryClick(event) {
         field.focus();
     }
 }
+const CHOICE_TYPES = ['radio', 'checkbox', 'select-one', 'file', 'range', 'date'];
+// Ціль події → поле форми, що бере участь у валідації, або null
+function toValidatableField(target) {
+    return target instanceof Element && isFormField(target) && isValidatable(target) ? target : null;
+}
 // Обробники моменту перевірки «пізно повідомити, швидко зняти».
-// Реєструються на формі (події спливають), поле — event.target.
-export function attachLiveValidation(form, { rules, getContext, dependencies = {} }) {
+// Реєструються на формі (події спливають), поле — event.target, звужене перевіркою.
+export function attachLiveValidation(form, { rules, getContext, dependencies = new Map() }) {
     const recheckDependents = (field) => {
-        for (const name of dependencies[field.name] ?? []) {
-            const dependent = form.elements[name];
-            if (dependent && hasShownError(dependent)) {
+        for (const name of dependencies.get(field.name) ?? []) {
+            const dependent = getFieldByName(form, name);
+            if (dependent !== null && hasShownError(dependent)) {
                 checkField(dependent, rules, getContext());
             }
         }
     };
-    const isChoice = (field) => ['radio', 'checkbox', 'select-one', 'file', 'range', 'date'].includes(field.type);
+    const isChoice = (field) => CHOICE_TYPES.includes(field.type);
     // Введення: лише якщо помилку вже показано — знімаємо її одразу після виправлення
     form.addEventListener('input', (event) => {
-        const field = event.target;
-        if (!isValidatable(field)) {
+        const field = toValidatableField(event.target);
+        if (field === null) {
             return;
         }
         if (hasShownError(field)) {
@@ -176,15 +205,15 @@ export function attachLiveValidation(form, { rules, getContext, dependencies = {
     });
     // Втрата фокуса (focusout спливає, blur — ні): перевірити й показати
     form.addEventListener('focusout', (event) => {
-        const field = event.target;
-        if (isValidatable(field) && !isChoice(field)) {
+        const field = toValidatableField(event.target);
+        if (field !== null && !isChoice(field)) {
             checkField(field, rules, getContext());
         }
     });
     // Перемикачі, прапорці, списки, дати — за подією change
     form.addEventListener('change', (event) => {
-        const field = event.target;
-        if (isValidatable(field) && isChoice(field)) {
+        const field = toValidatableField(event.target);
+        if (field !== null && isChoice(field)) {
             checkField(field, rules, getContext());
             recheckDependents(field);
         }

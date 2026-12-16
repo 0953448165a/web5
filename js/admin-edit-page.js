@@ -3,8 +3,9 @@
 import { breeds } from './data.js';
 import { requireElement } from './dom.js';
 import { buildPageTitle, parseIdParam } from './format.js';
-import { BREED_DEPENDENCIES, BREED_RULES } from './validators.js';
-import { attachLiveValidation, clearFormErrors, handleSummaryClick, renderErrorSummary, validateForm } from './form-validation.js';
+import { BREED_DEPENDENCY_MAP, BREED_RULE_MAP } from './validators.js';
+import { attachLiveValidation, clearFormErrors, handleSummaryClick, renderErrorSummary, showErrorByName, validateForm } from './form-validation.js';
+import { readFile } from './form-values.js';
 import { fillForm, formDataToItem } from './form-data.js';
 import { renderPreview, toPreviewItem } from './preview.js';
 const form = requireElement('#breed-edit-form', HTMLFormElement);
@@ -40,11 +41,11 @@ else {
     // Порода, що редагується, не вважається дублікатом сама себе
     const today = new Date().toLocaleDateString('sv-SE');
     const getContext = () => ({ items: breeds, currentId: item.id, today });
-    attachLiveValidation(form, { rules: BREED_RULES, getContext, dependencies: BREED_DEPENDENCIES });
+    attachLiveValidation(form, { rules: BREED_RULE_MAP, getContext, dependencies: BREED_DEPENDENCY_MAP });
     summary.addEventListener('click', handleSummaryClick);
     form.addEventListener('submit', (event) => {
         event.preventDefault();
-        const errors = validateForm(form, BREED_RULES, getContext());
+        const errors = validateForm(form, BREED_RULE_MAP, getContext());
         if (errors.length > 0) {
             status.textContent = '';
             renderErrorSummary(summary, errors);
@@ -52,8 +53,15 @@ else {
         }
         clearFormErrors(form, summary);
         const formData = new FormData(form);
-        const updated = { ...formDataToItem(formData, { id: item.id }), image: item.image, imageCredit: item.imageCredit, stats: item.stats };
-        const previewItem = formData.get('image')?.size > 0 ? toPreviewItem(updated, formData.get('image')) : { ...updated, imageAlt: updated.imageAlt ?? '', description: updated.description ?? '' };
+        const result = formDataToItem(formData);
+        if (!result.ok) {
+            status.textContent = '';
+            showErrorByName(form, result.field, result.message);
+            return;
+        }
+        const file = readFile(formData, 'image');
+        const updated = { ...result.item, id: item.id, image: file === null ? item.image : result.item.image, imageCredit: item.imageCredit, stats: item.stats };
+        const previewItem = toPreviewItem(updated, file);
         renderPreview({ preview, list: previewList, json: previewJson, template }, previewItem, updated, window.location.href);
         status.textContent = `Зміни породи «${updated.title}» перевірено. Попередній перегляд — нижче.`;
     });

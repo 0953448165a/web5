@@ -112,3 +112,15 @@ export const FEEDBACK_RULES = {
   contactMethod: [trimmedLength(2, 40, { optional: true })],
   comment: [trimmedLength(10, 500, { optional: true })],
 } satisfies Partial<Record<keyof FeedbackRequest, readonly Validator[]>>;
+
+// ---------- Правила за атрибутом name (ЛР №12) ----------
+// field.name — довільний рядок, тож RULES[field.name] не компілюється (TS7053).
+// Об'єкти перетворюються на Map один раз під час завантаження модуля;
+// get чесно повертає undefined для невідомого ключа.
+
+export type RuleMap = ReadonlyMap<string, readonly Validator[]>;
+export type DependencyMap = ReadonlyMap<string, readonly string[]>;
+
+export const BREED_RULE_MAP: RuleMap = new Map(Object.entries(BREED_RULES));
+export const FEEDBACK_RULE_MAP: RuleMap = new Map(Object.entries(FEEDBACK_RULES));
+export const BREED_DEPENDENCY_MAP: DependencyMap = new Map(Object.entries(BREED_DEPENDENCIES));

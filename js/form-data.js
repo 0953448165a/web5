@@ -1,58 +1,119 @@
 // Перетворення даних форми на об'єкт моделі та заповнення форми даними.
+// Валідація вже перевірила поля, але компілятор цього не знає: для нього
+// значення категорії з форми — просто рядок. Замість твердження as Category
+// значення перевіряється ще раз, а результат — розрізнюване об'єднання
+// успіху чи помилки.
+import { isCategory, isSizeGroup } from './guards.js';
+import { parseOptionalNumber, readFile, readText } from './form-values.js';
 import { normalizeText } from './validators.js';
-// Порожній рядок необов'язкового поля → null, а не 0
-function toNumberOrNull(value) {
-    const text = String(value ?? '').trim();
-    return text === '' ? null : Number(text);
-}
-function toTextOrNull(value) {
-    const text = normalizeText(value);
-    return text === '' ? null : text;
+import { isFormField } from './form-fields.js';
+// Типове зображення за категорією, якщо файл не вибрано
+export const DEFAULT_IMAGES = {
+    dogs: 'images/dog.svg',
+    cats: 'images/cat.svg',
+    rabbits: 'images/rabbit.svg',
+    other: 'images/logo.svg',
+};
+function fail(field, message) {
+    return { ok: false, field, message };
 }
 // Чиста функція: FormData → об'єкт за словником моделі (docs/model.md).
-// id передається параметром (у ЛР №15 його призначатиме сервер).
-export function formDataToItem(formData, { id }) {
-    const lifespanMin = toNumberOrNull(formData.get('lifespanMin'));
-    const lifespanMax = toNumberOrNull(formData.get('lifespanMax'));
-    const file = formData.get('image');
+// id не входить у NewBreed: його призначає точка входу (у ЛР №15 — сервер).
+// Варіант 3: дві межі тривалості життя розбираються окремо, помилка
+// вказує на поле, що не є числом.
+export function formDataToItem(data) {
+    const category = readText(data, 'category');
+    if (!isCategory(category)) {
+        return fail('category', 'Оберіть категорію зі списку');
+    }
+    const sizeGroup = readText(data, 'sizeGroup');
+    if (!isSizeGroup(sizeGroup)) {
+        return fail('sizeGroup', 'Оберіть розмірну групу зі списку');
+    }
+    const weight = parseOptionalNumber(readText(data, 'weight'));
+    if (weight === null) {
+        return fail('weight', 'Вага має бути числом');
+    }
+    const lifespanMin = parseOptionalNumber(readText(data, 'lifespanMin'));
+    if (lifespanMin === null) {
+        return fail('lifespanMin', 'Мінімальна тривалість життя має бути числом');
+    }
+    const lifespanMax = parseOptionalNumber(readText(data, 'lifespanMax'));
+    if (lifespanMax === null) {
+        return fail('lifespanMax', 'Максимальна тривалість життя має бути числом');
+    }
+    if (lifespanMin > lifespanMax) {
+        return fail('lifespanMax', 'Максимальна тривалість не може бути меншою за мінімальну');
+    }
+    const price = parseOptionalNumber(readText(data, 'price'));
+    if (price === null) {
+        return fail('price', 'Ціна має бути числом');
+    }
+    const file = readFile(data, 'image');
     return {
-        id,
-        title: normalizeText(formData.get('title')),
-        code: normalizeText(formData.get('code')).toUpperCase(),
-        category: String(formData.get('category') ?? ''),
-        sizeGroup: String(formData.get('sizeGroup') ?? ''),
-        weight: toNumberOrNull(formData.get('weight')),
-        lifespanMin,
-        lifespanMax,
-        lifespan: lifespanMin === null || lifespanMax === null ? null : Math.round((lifespanMin + lifespanMax) / 2),
-        price: toNumberOrNull(formData.get('price')),
-        addedAt: String(formData.get('addedAt') ?? ''),
-        image: file && typeof file === 'object' && file.name ? `images/${file.name}` : null,
-        imageAlt: toTextOrNull(formData.get('imageAlt')),
-        temperament: normalizeText(formData.get('temperament')),
-        description: toTextOrNull(formData.get('description')),
-        // Невідмічений прапорець у FormData відсутній
-        apartmentFriendly: formData.has('apartmentFriendly'),
-        hypoallergenic: formData.has('hypoallergenic'),
-        available: formData.has('available'),
+        ok: true,
+        item: {
+            title: normalizeText(readText(data, 'title')),
+            code: normalizeText(readText(data, 'code')).toUpperCase(),
+            category,
+            sizeGroup,
+            weight,
+            lifespan: Math.round((lifespanMin + lifespanMax) / 2),
+            lifespanMin,
+            lifespanMax,
+            price,
+            addedAt: readText(data, 'addedAt'),
+            image: file === null ? DEFAULT_IMAGES[category] : `images/${file.name}`,
+            imageAlt: normalizeText(readText(data, 'imageAlt')),
+            imageCredit: null,
+            temperament: normalizeText(readText(data, 'temperament')),
+            description: normalizeText(readText(data, 'description')),
+            // Невідмічений прапорець у FormData відсутній
+            apartmentFriendly: data.has('apartmentFriendly'),
+            hypoallergenic: data.has('hypoallergenic'),
+            available: data.has('available'),
+            stats: [],
+        },
     };
 }
-// Заповнення форми властивостями (не атрибутами) за полями моделі
+// Значення полів форми редагування з об'єкта моделі (рядки й прапорці)
+export function toFieldValues(item) {
+    return new Map([
+        ['id', String(item.id)],
+        ['title', item.title],
+        ['code', item.code],
+        ['category', item.category],
+        ['sizeGroup', item.sizeGroup],
+        ['weight', String(item.weight)],
+        ['lifespanMin', String(item.lifespanMin)],
+        ['lifespanMax', String(item.lifespanMax)],
+        ['price', String(item.price)],
+        ['addedAt', item.addedAt],
+        ['imageAlt', item.imageAlt],
+        ['temperament', item.temperament],
+        ['description', item.description],
+        ['apartmentFriendly', item.apartmentFriendly],
+        ['hypoallergenic', item.hypoallergenic],
+        ['available', item.available],
+    ]);
+}
+// Заповнення форми властивостями (не атрибутами) за полями моделі.
+// namedItem повертає RadioNodeList | Element | null — звужуємо перед value.
 export function fillForm(form, item) {
-    for (const element of form.elements) {
-        const { name } = element;
-        if (name === '' || !(name in item) || element.type === 'file') {
+    for (const [name, value] of toFieldValues(item)) {
+        const target = form.elements.namedItem(name);
+        if (target instanceof RadioNodeList) {
+            target.value = String(value);
             continue;
         }
-        const value = item[name];
-        if (element.type === 'checkbox') {
-            element.checked = Boolean(value);
+        if (target === null || !isFormField(target) || target.type === 'file') {
+            continue;
         }
-        else if (element.type === 'radio') {
-            form.elements[name].value = String(value);
+        if (target instanceof HTMLInputElement && target.type === 'checkbox') {
+            target.checked = value === true;
         }
         else {
-            element.value = value === null || value === undefined ? '' : String(value);
+            target.value = String(value);
         }
     }
 }
