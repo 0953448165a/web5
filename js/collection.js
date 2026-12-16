@@ -1,9 +1,12 @@
 // Обробка колекції порід: чисті функції.
 // Не звертаються до DOM, не змінюють аргументів, не читають глобального стану.
 // Кожна повертає новий масив або нове значення.
+// Параметри-масиви мають тип readonly Breed[]: компілятор сам не дасть
+// викликати sort, push чи splice для вхідних даних.
+import { ALL_CATEGORIES } from './types/filter-state.js';
 // ---------- Пошук ----------
 export function normalize(text) {
-    return String(text ?? '').trim().toLocaleLowerCase('uk-UA');
+    return text.trim().toLocaleLowerCase('uk-UA');
 }
 // Варіант 3: пошук за назвою й описом характеру.
 // needle — уже нормалізований запит (нормалізуємо один раз у filterByQuery).
@@ -18,19 +21,17 @@ export function matchesQuery(item, query) {
 export function filterByQuery(items, query) {
     const needle = normalize(query);
     if (needle === '') {
-        return items.slice();
+        return [...items];
     }
     return items.filter((item) => matchesNeedle(item, needle));
 }
 // ---------- Фільтр за категорією ----------
-export const ALL_CATEGORIES = 'all';
 export function filterByCategory(items, category) {
     if (category === ALL_CATEGORIES) {
-        return items.slice();
+        return [...items];
     }
     return items.filter((item) => item.category === category);
 }
-// ---------- Сортування ----------
 // Колатор створюється один раз: функція порівняння викликається багато разів
 const collator = new Intl.Collator('uk-UA');
 export function compareByTitle(a, b) {
@@ -46,6 +47,8 @@ export function compareByLifespanDesc(a, b) {
 export function compareByDateDesc(a, b) {
     return b.addedAt.localeCompare(a.addedAt);
 }
+// satisfies перевіряє, що для кожного ключа SORT_KEYS є функція,
+// і не дає записати зайвий ключ (наприклад, з опискою)
 const COMPARATORS = {
     'title-asc': compareByTitle,
     'weight-asc': compareByWeightAsc,
@@ -53,9 +56,10 @@ const COMPARATORS = {
     'lifespan-desc': compareByLifespanDesc,
     'date-desc': compareByDateDesc,
 };
-export const SORT_KEYS = Object.keys(COMPARATORS);
+// Запасного варіанта немає: ключ типу SortKey завжди є в COMPARATORS.
+// Рядок із форми чи адреси перевіряється на межі програми (sanitizeState).
 export function getComparator(sortKey) {
-    return COMPARATORS[sortKey] ?? compareByTitle;
+    return COMPARATORS[sortKey];
 }
 // ---------- Ланцюжок: пошук → фільтр → сортування ----------
 // Спершу відкидаємо зайве, потім сортуємо менший масив.
@@ -64,9 +68,9 @@ export function applyFilters(items, state) {
     return filterByCategory(filterByQuery(items, state.query), state.category)
         .toSorted(getComparator(state.sort));
 }
-// ---------- Статистика ----------
-// Один прохід reduce. Для порожнього масиву — null замість NaN
-// і нескінченностей: граничний випадок обробляє обчислення, а не відображення.
+function summarize(item) {
+    return item === null ? null : { title: item.title, weight: item.weight };
+}
 export function calculateStats(items) {
     const initial = { count: 0, total: 0, lightest: null, heaviest: null, hypoallergenic: 0 };
     const acc = items.reduce((result, item) => ({
@@ -76,32 +80,49 @@ export function calculateStats(items) {
         heaviest: result.heaviest === null || item.weight > result.heaviest.weight ? item : result.heaviest,
         hypoallergenic: result.hypoallergenic + (item.hypoallergenic ? 1 : 0),
     }), initial);
-    const pick = (item) => (item === null ? null : { title: item.title, weight: item.weight });
     return {
         count: acc.count,
         averageWeight: acc.count === 0 ? null : acc.total / acc.count,
         min: acc.lightest === null ? null : acc.lightest.weight,
         max: acc.heaviest === null ? null : acc.heaviest.weight,
-        lightest: pick(acc.lightest),
-        heaviest: pick(acc.heaviest),
+        lightest: summarize(acc.lightest),
+        heaviest: summarize(acc.heaviest),
         hypoallergenic: acc.hypoallergenic,
     };
 }
-// Кількість позицій за значенням поля; keys — перелік ключів,
-// які мають бути в результаті навіть з нулем (категорія без позицій)
-export function countBy(items, field, keys = []) {
-    const initial = Object.fromEntries(keys.map((key) => [key, 0]));
-    return items.reduce((result, item) => ({
-        ...result,
-        [item[field]]: (result[item[field]] ?? 0) + 1,
-    }), initial);
+// ---------- Підрахунок за групами ----------
+// Початковий об'єкт нулів має тип Record<K, number>: компілятор перевіряє,
+// що в ньому згадано всі значення переліку, і група без порід не зникає
+// зі статистики.
+function countBy(items, getKey, empty) {
+    const counts = { ...empty };
+    for (const item of items) {
+        counts[getKey(item)] += 1;
+    }
+    return counts;
 }
-export const CATEGORY_KEYS = ['dogs', 'cats', 'rabbits', 'other'];
-export const SIZE_KEYS = ['small', 'medium', 'large'];
+function createEmptyCategoryCounts() {
+    return { dogs: 0, cats: 0, rabbits: 0, other: 0 };
+}
+function createEmptySizeGroupCounts() {
+    return { small: 0, medium: 0, large: 0 };
+}
 export function countByCategory(items) {
-    return countBy(items, 'category', CATEGORY_KEYS);
+    return countBy(items, (item) => item.category, createEmptyCategoryCounts());
 }
+// Варіант 3: статистика за розмірними групами
 export function countBySizeGroup(items) {
-    return countBy(items, 'sizeGroup', SIZE_KEYS);
+    return countBy(items, (item) => item.sizeGroup, createEmptySizeGroupCounts());
+}
+// ---------- Пошук за ідентифікатором ----------
+// Узагальнена функція: працює з будь-яким масивом об'єктів, що мають id
+export function findById(items, id) {
+    return items.find((item) => item.id === id);
+}
+export function lookupItem(items, id) {
+    const item = id === null ? undefined : findById(items, id);
+    return item === undefined
+        ? { status: 'not-found', id }
+        : { status: 'found', item };
 }
 //# sourceMappingURL=collection.js.map

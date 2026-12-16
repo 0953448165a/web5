@@ -5,6 +5,7 @@ import { breeds } from './data.js';
 import { requireElement } from './dom.js';
 import { buildPageTitle, parseIdParam } from './format.js';
 import { renderDetails, renderNotFound } from './details.js';
+import { lookupItem } from './collection.js';
 
 const root = requireElement('#details-root');
 const template = requireElement('#details-template');
@@ -12,15 +13,17 @@ const breadcrumb = requireElement('#breadcrumb-current');
 const consult = requireElement('#consult');
 const codeField = requireElement('#breed-code-field');
 
-const id = parseIdParam(window.location.search);
-const item = id === null ? undefined : breeds.find((breed) => breed.id === id);
+// Пошук — чиста функція lookupItem (src/collection.ts) з результатом
+// { status: 'found', item } | { status: 'not-found', id }
+const result = lookupItem(breeds, parseIdParam(window.location.search));
 
-if (item === undefined) {
+if (result.status === 'not-found') {
   renderNotFound(root, new URL('index.html', window.location.href).href);
   document.title = buildPageTitle('Позицію не знайдено');
   breadcrumb.textContent = 'Позицію не знайдено';
   consult.hidden = true;
 } else {
+  const { item } = result;
   renderDetails(root, item, template);
   document.title = buildPageTitle(item.title);
   breadcrumb.textContent = item.title;

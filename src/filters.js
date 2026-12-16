@@ -1,13 +1,14 @@
 // Стан фільтрів каталогу. Ключі об'єкта стану = атрибути name полів форми
 // = параметри адресного рядка.
 
-import { ALL_CATEGORIES, CATEGORY_KEYS, SORT_KEYS } from './collection.js';
+import { CATEGORIES } from './types/breed.js';
+import { ALL_CATEGORIES, DEFAULT_STATE, SORT_KEYS } from './types/filter-state.js';
 
-// Збігається з початковими значеннями полів у розмітці index.html
-export const DEFAULT_STATE = Object.freeze({ query: '', category: ALL_CATEGORIES, sort: 'title-asc' });
+// DEFAULT_STATE тепер описано типом FilterState у src/types/filter-state.ts
+export { DEFAULT_STATE };
 
 const QUERY_MAX_LENGTH = 60;
-const CATEGORY_VALUES = [ALL_CATEGORIES, ...CATEGORY_KEYS];
+const CATEGORY_VALUES = [ALL_CATEGORIES, ...CATEGORIES];
 
 // Чиста функція: будь-яке значення → допустимий стан
 export function sanitizeState(raw) {
