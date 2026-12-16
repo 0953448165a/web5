@@ -1,7 +1,7 @@
 // Точка входу форми запиту на консультацію (details.html).
 import { requireElement } from './dom.js';
-import { FEEDBACK_RULE_MAP, addDays, normalizeText } from './validators.js';
 import { readText } from './form-values.js';
+import { FEEDBACK_RULE_MAP, addDays, normalizeText } from './validators.js';
 import { attachLiveValidation, clearFormErrors, handleSummaryClick, renderErrorSummary, validateForm } from './form-validation.js';
 const form = requireElement('#review-form', HTMLFormElement);
 const summary = requireElement('#review-summary', HTMLDivElement);
@@ -9,6 +9,7 @@ const status = requireElement('#review-status', HTMLParagraphElement);
 const dateField = requireElement('#review-contactDate', HTMLInputElement);
 form.noValidate = true;
 const today = new Date().toLocaleDateString('sv-SE');
+// Правила форми відвідувача не використовують перелік порід
 const getContext = () => ({ items: [], currentId: null, today });
 // Вбудоване обмеження узгоджене з власним правилом «не раніше завтра»
 dateField.min = addDays(today, 1);

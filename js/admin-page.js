@@ -2,19 +2,21 @@
 // Знаходить елементи, формує контекст валідації, реєструє обробники.
 import { breeds } from './data.js';
 import { requireElement } from './dom.js';
-import { BREED_DEPENDENCY_MAP, BREED_RULE_MAP } from './validators.js';
-import { attachLiveValidation, clearFormErrors, handleSummaryClick, renderErrorSummary, showErrorByName, validateForm } from './form-validation.js';
 import { nextId } from './collection.js';
 import { readFile } from './form-values.js';
+import { BREED_DEPENDENCY_MAP, BREED_RULE_MAP } from './validators.js';
+import { attachLiveValidation, clearFormErrors, handleSummaryClick, renderErrorSummary, showErrorByName, validateForm } from './form-validation.js';
 import { formDataToItem } from './form-data.js';
 import { renderPreview, toPreviewItem } from './preview.js';
 const form = requireElement('#breed-form', HTMLFormElement);
 const summary = requireElement('#breed-form-summary', HTMLDivElement);
 const status = requireElement('#breed-form-status', HTMLParagraphElement);
-const preview = requireElement('#breed-preview', HTMLElement);
-const previewList = requireElement('#breed-preview-list', HTMLUListElement);
-const previewJson = requireElement('#breed-preview-json', HTMLElement);
-const template = requireElement('#card-template', HTMLTemplateElement);
+const previewElements = {
+    preview: requireElement('#breed-preview', HTMLElement),
+    list: requireElement('#breed-preview-list', HTMLUListElement),
+    json: requireElement('#breed-preview-json', HTMLElement),
+    template: requireElement('#card-template', HTMLTemplateElement),
+};
 // Прогресивне покращення: без скрипта працює вбудована валідація браузера
 form.noValidate = true;
 // Поточна дата обчислюється тут, у точці входу, і передається правилам
@@ -33,13 +35,15 @@ form.addEventListener('submit', (event) => {
     clearFormErrors(form, summary);
     const formData = new FormData(form);
     const result = formDataToItem(formData);
+    // ok: false — розмітку змінено (наприклад, value пункту списку в DevTools):
+    // зрозуміле повідомлення біля поля замість позиції з undefined
     if (!result.ok) {
         status.textContent = '';
         showErrorByName(form, result.field, result.message);
         return;
     }
     const item = { ...result.item, id: nextId(breeds) };
-    renderPreview({ preview, list: previewList, json: previewJson, template }, toPreviewItem(item, readFile(formData, 'image')), item, window.location.href);
+    renderPreview(previewElements, toPreviewItem(item, readFile(formData, 'image')), item, window.location.href);
     status.textContent = `Породу «${item.title}» підготовлено до додавання. Попередній перегляд — нижче.`;
 });
 form.addEventListener('reset', () => {
