@@ -6,11 +6,11 @@ import { buildPageTitle } from './format.js';
 import { readItemId } from './form-values.js';
 import { renderDetails, renderNotFound } from './details.js';
 import { lookupItem } from './collection.js';
-const root = requireElement('#details-root');
-const template = requireElement('#details-template');
-const breadcrumb = requireElement('#breadcrumb-current');
-const consult = requireElement('#consult');
-const codeField = requireElement('#breed-code-field');
+const root = requireElement('#details-root', HTMLDivElement);
+const template = requireElement('#details-template', HTMLTemplateElement);
+const breadcrumb = requireElement('#breadcrumb-current', HTMLLIElement);
+const consult = requireElement('#consult', HTMLElement);
+const codeField = requireElement('#breed-code-field', HTMLInputElement);
 // Пошук — чиста функція lookupItem (src/collection.ts) з результатом
 // { status: 'found', item } | { status: 'not-found', id }
 const result = lookupItem(breeds, readItemId(window.location.search));

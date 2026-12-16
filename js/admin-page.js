@@ -6,13 +6,13 @@ import { BREED_DEPENDENCIES, BREED_RULES } from './validators.js';
 import { attachLiveValidation, clearFormErrors, handleSummaryClick, renderErrorSummary, validateForm } from './form-validation.js';
 import { formDataToItem } from './form-data.js';
 import { renderPreview, toPreviewItem } from './preview.js';
-const form = requireElement('#breed-form');
-const summary = requireElement('#breed-form-summary');
-const status = requireElement('#breed-form-status');
-const preview = requireElement('#breed-preview');
-const previewList = requireElement('#breed-preview-list');
-const previewJson = requireElement('#breed-preview-json');
-const template = requireElement('#card-template');
+const form = requireElement('#breed-form', HTMLFormElement);
+const summary = requireElement('#breed-form-summary', HTMLDivElement);
+const status = requireElement('#breed-form-status', HTMLParagraphElement);
+const preview = requireElement('#breed-preview', HTMLElement);
+const previewList = requireElement('#breed-preview-list', HTMLUListElement);
+const previewJson = requireElement('#breed-preview-json', HTMLElement);
+const template = requireElement('#card-template', HTMLTemplateElement);
 // Прогресивне покращення: без скрипта працює вбудована валідація браузера
 form.noValidate = true;
 // Поточна дата обчислюється тут, у точці входу, і передається правилам

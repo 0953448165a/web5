@@ -2,53 +2,55 @@
 // Функція нічого не шукає на сторінці й нікуди не вставляє картку:
 // усе потрібне отримує через параметри, повертає готовий елемент.
 // Дані виводяться лише через textContent, атрибути й властивості.
-import { buildDetailsUrl, formatDate, formatPrice, formatWeight } from './format.js';
-const CATEGORY_LABELS = { dogs: 'Собаки', cats: 'Коти', rabbits: 'Кролики', other: 'Інше' };
-const SIZE_LABELS = { small: 'мала', medium: 'середня', large: 'велика' };
+// Типи елементів шаблону зафіксовано в коді: якщо в розмітці <data>
+// замінити на <span>, requireElement повідомить про це під час першого рендеру.
+import { requireElement } from './dom.js';
+import { buildDetailsUrl, categoryLabel, formatDate, formatPrice, formatWeight, sizeGroupLabel } from './format.js';
 const yesNo = (value) => (value ? 'так' : 'ні');
 export function createCard(item, template, baseUrl) {
-    const fragment = template.content.cloneNode(true);
-    const card = fragment.querySelector('.card');
+    // importNode узагальнений: повертає DocumentFragment, а не Node, як cloneNode
+    const fragment = document.importNode(template.content, true);
+    const listItem = requireElement('.catalog__item', HTMLLIElement, fragment);
+    const card = requireElement('.card', HTMLElement, listItem);
+    // dataset і атрибути — завжди рядки: перетворюємо явно
     card.dataset.id = String(item.id);
     card.dataset.available = String(item.available);
-    const image = card.querySelector('.card__image');
+    const image = requireElement('.card__image', HTMLImageElement, card);
     image.src = item.image;
     image.alt = item.imageAlt;
-    card.querySelector('.card__title').textContent = item.title;
-    const category = card.querySelector('.card__category');
+    requireElement('.card__title', HTMLHeadingElement, card).textContent = item.title;
+    const category = requireElement('.card__category', HTMLSpanElement, card);
     category.dataset.category = item.category;
-    category.textContent = CATEGORY_LABELS[item.category] ?? item.category;
-    const size = card.querySelector('.card__size');
+    category.textContent = categoryLabel(item.category);
+    const size = requireElement('.card__size', HTMLSpanElement, card);
     size.dataset.size = item.sizeGroup;
-    size.textContent = `Розмірна група: ${SIZE_LABELS[item.sizeGroup] ?? item.sizeGroup}`;
-    card.querySelector('.card__text').textContent = item.temperament;
-    const price = card.querySelector('.card__price');
+    size.textContent = `Розмірна група: ${sizeGroupLabel(item.sizeGroup)}`;
+    requireElement('.card__text', HTMLParagraphElement, card).textContent = item.temperament;
+    // value є лише в HTMLDataElement
+    const price = requireElement('.card__price', HTMLDataElement, card);
     price.value = String(item.price);
     price.textContent = formatPrice(item.price);
-    const weight = card.querySelector('.card__weight-value');
+    const weight = requireElement('.card__weight-value', HTMLDataElement, card);
     weight.value = String(item.weight);
     weight.textContent = formatWeight(item.weight);
-    const apartment = card.querySelector('.card__apartment');
-    apartment.dataset.apartment = String(item.apartmentFriendly);
-    card.querySelector('.card__apartment-value').textContent = yesNo(item.apartmentFriendly);
-    const hypoallergenic = card.querySelector('.card__hypoallergenic');
-    hypoallergenic.dataset.hypoallergenic = String(item.hypoallergenic);
-    card.querySelector('.card__hypoallergenic-value').textContent = yesNo(item.hypoallergenic);
-    const available = card.querySelector('.card__available');
-    available.dataset.available = String(item.available);
-    card.querySelector('.card__available-value').textContent = item.available ? 'є' : 'недоступно';
-    const date = card.querySelector('.card__date');
+    requireElement('.card__apartment', HTMLLIElement, card).dataset.apartment = String(item.apartmentFriendly);
+    requireElement('.card__apartment-value', HTMLSpanElement, card).textContent = yesNo(item.apartmentFriendly);
+    requireElement('.card__hypoallergenic', HTMLLIElement, card).dataset.hypoallergenic = String(item.hypoallergenic);
+    requireElement('.card__hypoallergenic-value', HTMLSpanElement, card).textContent = yesNo(item.hypoallergenic);
+    requireElement('.card__available', HTMLLIElement, card).dataset.available = String(item.available);
+    requireElement('.card__available-value', HTMLSpanElement, card).textContent = item.available ? 'є' : 'недоступно';
+    // dateTime є лише в HTMLTimeElement
+    const date = requireElement('.card__date', HTMLTimeElement, card);
     date.dateTime = item.addedAt;
     date.textContent = formatDate(item.addedAt);
     // Опис: id блоку будується з id позиції, тож він унікальний на сторінці
     const descriptionId = `description-${item.id}`;
-    const description = card.querySelector('.card__description');
-    description.id = descriptionId;
-    card.querySelector('.card__description-text').textContent = item.description;
-    card.querySelector('[data-action="toggle-description"]').setAttribute('aria-controls', descriptionId);
-    const more = card.querySelector('.card__more');
-    more.href = buildDetailsUrl(item.id, baseUrl);
-    card.querySelector('.card__more-title').textContent = ` про породу ${item.title}`;
-    return fragment.firstElementChild;
+    requireElement('.card__description', HTMLDivElement, card).id = descriptionId;
+    requireElement('.card__description-text', HTMLParagraphElement, card).textContent = item.description;
+    requireElement('[data-action="toggle-description"]', HTMLButtonElement, card)
+        .setAttribute('aria-controls', descriptionId);
+    requireElement('.card__more', HTMLAnchorElement, card).href = buildDetailsUrl(item.id, baseUrl);
+    requireElement('.card__more-title', HTMLSpanElement, card).textContent = ` про породу ${item.title}`;
+    return listItem;
 }
 //# sourceMappingURL=card.js.map

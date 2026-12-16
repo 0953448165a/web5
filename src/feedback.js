@@ -4,10 +4,10 @@ import { requireElement } from './dom.js';
 import { FEEDBACK_RULES, addDays, normalizeText } from './validators.js';
 import { attachLiveValidation, clearFormErrors, handleSummaryClick, renderErrorSummary, validateForm } from './form-validation.js';
 
-const form = requireElement('#review-form');
-const summary = requireElement('#review-summary');
-const status = requireElement('#review-status');
-const dateField = requireElement('#review-contactDate');
+const form = requireElement('#review-form', HTMLFormElement);
+const summary = requireElement('#review-summary', HTMLDivElement);
+const status = requireElement('#review-status', HTMLParagraphElement);
+const dateField = requireElement('#review-contactDate', HTMLInputElement);
 
 form.noValidate = true;
 

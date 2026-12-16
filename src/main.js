@@ -12,12 +12,12 @@ import { DEFAULT_STATE, parseStateFromSearch, readFilterState, stateToSearch, wr
 import { debounce } from './debounce.js';
 import { renderStats } from './stats.js';
 
-const list = requireElement('#catalog-list');
-const template = requireElement('#card-template');
-const counter = requireElement('#favorites-count');
-const form = requireElement('#catalog-filters');
-const status = requireElement('#catalog-status');
-const statsList = requireElement('#catalog-stats');
+const list = requireElement('#catalog-list', HTMLUListElement);
+const template = requireElement('#card-template', HTMLTemplateElement);
+const counter = requireElement('#favorites-count', HTMLParagraphElement);
+const form = requireElement('#catalog-filters', HTMLFormElement);
+const status = requireElement('#catalog-status', HTMLParagraphElement);
+const statsList = requireElement('#catalog-stats', HTMLDListElement);
 
 // Стан інтерфейсу: фільтри (з адреси) і вибрані породи
 let state = parseStateFromSearch(window.location.search);
