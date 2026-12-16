@@ -84,5 +84,29 @@ python3 -m http.server 8000
 
 Правила для кожного поля описано в `docs/model.md`. Клієнтська валідація не замінює перевірки на сервері (ЛР №15).
 
+## ЛР №11 — переведення на TypeScript (компілятор, модель даних, чисті функції)
+Проєкт змішаний: модулі без звернень до DOM переведено на TypeScript, модулі DOM і точки входу залишаються на JavaScript до ЛР №12. Вихідний код — у `src/`, каталог `js/` (який підключають HTML-сторінки) повністю створює компілятор: **файли в `js/` вручну не редагуються**, перед кожним комітом виконується `npm run build`. До ЛР №19 `js/` свідомо зберігається в репозиторії, бо GitHub Pages публікує сайт без кроку збирання.
+
+```bash
+npm install          # TypeScript 7 (залежність розробки)
+npm run build        # tsc: src/ → js/ (+ карти коду .js.map)
+npm run watch        # tsc --watch
+npm run typecheck    # tsc --noEmit — лише перевірка типів
+```
+
+| Модуль | Що робить |
+|---|---|
+| `src/types/breed.ts` | `CATEGORIES` → `Category`, `SIZE_GROUPS` → `SizeGroup` (`as const` + виведений тип), `BreedStat`, `ImageCredit`, `Breed`, `NewBreed = Omit<Breed, 'id'>` |
+| `src/types/filter-state.ts` | `SORT_KEYS` → `SortKey`, `FilterState`, `DEFAULT_STATE` |
+| `src/types/validation.ts` | `ValidationContext`, `Validator` |
+| `src/types/feedback-request.ts` | `FeedbackRequest` — поля форми консультації |
+| `src/data.ts` | `breeds: readonly Breed[]` |
+| `src/format.ts` | форматування, `pluralize` зі звуженням `LDMLPluralRule`, `categoryLabel` і `sizeGroupLabel` з вичерпною перевіркою `never` |
+| `src/collection.ts` | пошук, фільтр, `COMPARATORS satisfies Record<SortKey, Comparator<Breed>>`, `getComparator` без запасного варіанта, статистика, `countByCategory`/`countBySizeGroup` → `Record<…, number>`, `findById<T>`, `lookupItem` → розрізнюване об'єднання |
+| `src/debounce.ts` | узагальнений `debounce<Args extends unknown[]>` |
+| `src/validators.ts` | правила типу `Validator`, `BREED_RULES`/`FEEDBACK_RULES` з `satisfies Partial<Record<keyof …, readonly Validator[]>>` |
+
+У модулях `.ts` немає `any`, тверджень `as` (крім `as const`), `!` і `@ts-` коментарів. Словник моделі доповнено стовпцем «Тип TypeScript» ([docs/model.md](docs/model.md)).
+
 ## Фото порід
-Фотографії взято з [Wikimedia Commons](https://commons.wikimedia.org) під вільними ліцензіями; локальні копії (800 px) — у `images/breeds/`. Автор, ліцензія й посилання на сторінку файлу зберігаються в полі `imageCredit` (`js/data.js`) і показуються під фото на сторінці деталей.
+Фотографії взято з [Wikimedia Commons](https://commons.wikimedia.org) під вільними ліцензіями; локальні копії (800 px) — у `images/breeds/`. Автор, ліцензія й посилання на сторінку файлу зберігаються в полі `imageCredit` (`src/data.ts`) і показуються під фото на сторінці деталей.
