@@ -16,6 +16,7 @@ import {
   pluralize, sizeGroupLabel,
 } from './format.js';
 import { debounce } from './debounce.js';
+import { parseStateFromSearch, readFilterState, stateToSearch } from './filters.js';
 import { isCategory, isCategoryFilter, isSizeGroup, isSortKey } from './guards.js';
 import { parseOptionalNumber, readFile, readItemId, readText } from './form-values.js';
 import {
@@ -140,6 +141,20 @@ function checkFormValues(): void {
   check(nextId(breeds) === 17 && nextId([]) === 1, 'nextId');
 }
 
+function checkFilters(): void {
+  const forged = readFilterState(formDataFrom({ query: 'тер', category: 'juice', sort: 'price-asc' }));
+  check(forged.category === 'all' && forged.sort === 'title-asc' && forged.query === 'тер',
+    'readFilterState: підроблені категорія й сортування → DEFAULT_STATE');
+  const empty = readFilterState(new FormData());
+  check(empty.query === '' && empty.category === DEFAULT_STATE.category && empty.sort === DEFAULT_STATE.sort,
+    'readFilterState: порожній FormData → DEFAULT_STATE');
+  const valid = readFilterState(formDataFrom({ query: 'ретривер', category: 'cats', sort: 'weight-desc' }));
+  check(valid.category === 'cats' && valid.sort === 'weight-desc', 'readFilterState: коректні значення');
+  check(readFilterState(formDataFrom({ query: 'я'.repeat(100) })).query.length === 60, 'readFilterState: обрізання запиту до 60');
+  check(parseStateFromSearch('?category=dogs&sort=hack').sort === 'title-asc', 'parseStateFromSearch: підроблене сортування');
+  check(stateToSearch(DEFAULT_STATE) === '' && stateToSearch({ ...DEFAULT_STATE, category: 'cats' }) === '?category=cats', 'stateToSearch');
+}
+
 function checkDebounce(): Promise<void> {
   return new Promise((resolve) => {
     const calls: Breed['title'][] = [];
@@ -160,6 +175,7 @@ async function main(): Promise<void> {
   checkValidators();
   checkGuards();
   checkFormValues();
+  checkFilters();
   await checkDebounce();
   check(breeds.length === 16, 'масив даних не змінено');
   console.log(`checks.js: виконано ${count} перевірок`);

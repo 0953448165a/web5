@@ -1,53 +1,55 @@
 // Стан фільтрів каталогу. Ключі об'єкта стану = атрибути name полів форми
 // = параметри адресного рядка.
-import { CATEGORIES } from './types/breed.js';
-import { ALL_CATEGORIES, DEFAULT_STATE, SORT_KEYS } from './types/filter-state.js';
-// DEFAULT_STATE тепер описано типом FilterState у src/types/filter-state.ts
-export { DEFAULT_STATE };
+// Значення з форми й адреси — недовірені рядки (value перемикача можна
+// змінити в DevTools, адресу — вручну). На цій межі програми повертається
+// запасний варіант, який у ЛР №11 зник із getComparator: невідоме значення
+// замінюється значенням із DEFAULT_STATE.
+import { DEFAULT_STATE } from './types/filter-state.js';
+import { isCategoryFilter, isSortKey } from './guards.js';
+import { readText } from './form-values.js';
+import { requireElement } from './dom.js';
 const QUERY_MAX_LENGTH = 60;
-const CATEGORY_VALUES = [ALL_CATEGORIES, ...CATEGORIES];
-// Чиста функція: будь-яке значення → допустимий стан
-export function sanitizeState(raw) {
-    const query = typeof raw.query === 'string' ? raw.query.slice(0, QUERY_MAX_LENGTH) : DEFAULT_STATE.query;
-    const category = CATEGORY_VALUES.includes(raw.category) ? raw.category : DEFAULT_STATE.category;
-    const sort = SORT_KEYS.includes(raw.sort) ? raw.sort : DEFAULT_STATE.sort;
-    return { query, category, sort };
+// Чиста функція: три рядки → допустимий стан
+export function toFilterState(query, category, sort) {
+    return {
+        query: query.slice(0, QUERY_MAX_LENGTH),
+        category: isCategoryFilter(category) ? category : DEFAULT_STATE.category,
+        sort: isSortKey(sort) ? sort : DEFAULT_STATE.sort,
+    };
 }
-export function readFilterState(form) {
-    const data = new FormData(form);
-    return sanitizeState({
-        query: String(data.get('query') ?? DEFAULT_STATE.query),
-        category: String(data.get('category') ?? DEFAULT_STATE.category),
-        sort: String(data.get('sort') ?? DEFAULT_STATE.sort),
-    });
+// Приймає FormData, а не форму: FormData є і в Node.js,
+// тож функцію можна перевірити поза браузером
+export function readFilterState(data) {
+    return toFilterState(readText(data, 'query'), readText(data, 'category'), readText(data, 'sort'));
 }
-// ---------- Синхронізація з адресним рядком (додаткове завдання) ----------
-// Значення з адреси — дані від користувача, тому проходять sanitizeState
+// ---------- Синхронізація з адресним рядком ----------
 export function parseStateFromSearch(search) {
     const params = new URLSearchParams(search);
-    return sanitizeState({
-        query: params.get('query') ?? undefined,
-        category: params.get('category') ?? undefined,
-        sort: params.get('sort') ?? undefined,
-    });
+    return toFilterState(params.get('query') ?? '', params.get('category') ?? '', params.get('sort') ?? '');
 }
 // У адресу пишемо лише значення, що відрізняються від початкових
 export function stateToSearch(state) {
     const params = new URLSearchParams();
-    for (const [key, value] of Object.entries(state)) {
-        if (value !== DEFAULT_STATE[key]) {
-            params.set(key, value);
-        }
+    if (state.query !== DEFAULT_STATE.query) {
+        params.set('query', state.query);
+    }
+    if (state.category !== DEFAULT_STATE.category) {
+        params.set('category', state.category);
+    }
+    if (state.sort !== DEFAULT_STATE.sort) {
+        params.set('sort', state.sort);
     }
     const search = params.toString();
     return search === '' ? '' : `?${search}`;
 }
-// Відновлення значень полів форми зі стану (під час завантаження сторінки)
+// Відновлення значень полів форми зі стану (під час завантаження сторінки).
+// namedItem('category') для групи перемикачів повертає RadioNodeList.
 export function writeFilterState(form, state) {
-    form.elements.query.value = state.query;
-    form.elements.sort.value = state.sort;
-    for (const radio of form.elements.category) {
-        radio.checked = radio.value === state.category;
+    requireElement('[name="query"]', HTMLInputElement, form).value = state.query;
+    requireElement('[name="sort"]', HTMLSelectElement, form).value = state.sort;
+    const category = form.elements.namedItem('category');
+    if (category instanceof RadioNodeList) {
+        category.value = state.category;
     }
 }
 //# sourceMappingURL=filters.js.map
