@@ -1,0 +1,99 @@
+// Власні правила валідації — чисті функції (value, context) → повідомлення.
+// Порожній рядок означає «помилки немає». Правила не звертаються до DOM
+// і не викликають new Date(): поточна дата приходить у context.today ('YYYY-MM-DD'),
+// значення інших полів — у context.values, наявні позиції — у context.items.
+
+import { normalize } from './collection.js';
+
+// Нормалізація тексту: пробіли на краях і повтори пробілів
+export function normalizeText(value) {
+  return String(value ?? '').trim().replace(/\s+/g, ' ');
+}
+
+// Довжина після trim: minlength рахує пробіли й не перевіряє значення,
+// встановлені скриптом. optional — порожнє значення не перевіряється.
+export function trimmedLength(min, max, { optional = false } = {}) {
+  return (value) => {
+    const length = normalizeText(value).length;
+    if (length === 0) {
+      return optional ? '' : 'Заповніть це поле: пробіли не враховуються';
+    }
+    if (length < min) {
+      return `Введіть щонайменше ${min} символів (без пробілів на краях); зараз ${length}`;
+    }
+    if (length > max) {
+      return `Введіть не більше ${max} символів; зараз ${length}`;
+    }
+    return '';
+  };
+}
+
+// Унікальність назви з нормалізацією; позиція, що редагується, — не дублікат
+export function validateTitleUnique(value, context) {
+  const needle = normalize(normalizeText(value));
+  if (needle === '') {
+    return '';
+  }
+  const duplicate = context.items.some(
+    (item) => item.id !== context.currentId && normalize(item.title) === needle,
+  );
+  return duplicate ? 'Порода з такою назвою вже є в каталозі' : '';
+}
+
+// Дата додавання не в майбутньому (рядки YYYY-MM-DD порівнюються як дати)
+export function validateNotInFuture(value, context) {
+  return value !== '' && value > context.today
+    ? 'Дата додавання не може бути в майбутньому'
+    : '';
+}
+
+// Додає дні до дати 'YYYY-MM-DD' (обчислення в UTC, без поточного часу)
+export function addDays(isoDate, days) {
+  const date = new Date(`${isoDate}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+// Варіант 3, відвідувач: дата консультації не раніше завтрашнього дня
+export function validateFromTomorrow(value, context) {
+  if (value === '') {
+    return '';
+  }
+  const tomorrow = addDays(context.today, 1);
+  return value < tomorrow ? `Оберіть дату, не раніше завтрашнього дня (${tomorrow})` : '';
+}
+
+// Варіант 3, адмін: мінімальна тривалість життя не більша за максимальну.
+// Правило стоїть на другому полі пари (lifespanMax) — біля нього й помилка.
+export function validateLifespanRange(value, context) {
+  const min = context.values.lifespanMin;
+  if (value === '' || min === undefined || min === '') {
+    return '';
+  }
+  return Number(value) < Number(min)
+    ? `Максимальна тривалість не може бути меншою за мінімальну (${min} р.)`
+    : '';
+}
+
+// Правила форми породи (додавання й редагування) за атрибутами name
+export const BREED_RULES = {
+  title: [trimmedLength(2, 60), validateTitleUnique],
+  temperament: [trimmedLength(10, 200)],
+  description: [trimmedLength(20, 500, { optional: true })],
+  imageAlt: [trimmedLength(5, 120, { optional: true })],
+  addedAt: [validateNotInFuture],
+  lifespanMax: [validateLifespanRange],
+};
+
+// Залежні поля: зміна ключа повторно перевіряє поля зі значення
+export const BREED_DEPENDENCIES = {
+  lifespanMin: ['lifespanMax'],
+};
+
+// Правила форми запиту на консультацію (details.html)
+export const FEEDBACK_RULES = {
+  name: [trimmedLength(2, 60, { optional: true })],
+  contactDate: [validateFromTomorrow],
+  contactMethod: [trimmedLength(2, 40, { optional: true })],
+  comment: [trimmedLength(10, 500, { optional: true })],
+};

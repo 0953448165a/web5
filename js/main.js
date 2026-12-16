@@ -1,7 +1,6 @@
 // Точка входу каталогу: знаходить елементи, зберігає стан,
 // реєструє обробники й викликає одну функцію оновлення сторінки.
 // відображення = render( applyFilters( дані, стан ) )
-
 import { breeds } from './data.js';
 import { requireElement } from './dom.js';
 import { renderCatalog } from './catalog.js';
@@ -11,78 +10,68 @@ import { applyFilters, calculateStats, countByCategory, countBySizeGroup } from 
 import { DEFAULT_STATE, parseStateFromSearch, readFilterState, stateToSearch, writeFilterState } from './filters.js';
 import { debounce } from './debounce.js';
 import { renderStats } from './stats.js';
-
 const list = requireElement('#catalog-list');
 const template = requireElement('#card-template');
 const counter = requireElement('#favorites-count');
 const form = requireElement('#catalog-filters');
 const status = requireElement('#catalog-status');
 const statsList = requireElement('#catalog-stats');
-
 // Стан інтерфейсу: фільтри (з адреси) і вибрані породи
 let state = parseStateFromSearch(window.location.search);
 const favoriteIds = new Set();
-
 function updatePage(nextState) {
-  state = nextState;
-  const items = applyFilters(breeds, state);
-
-  renderCatalog(list, items, template, window.location.href, {
-    query: state.query,
-    categoryLabel: CATEGORY_LABELS[state.category],
-    formId: form.id,
-    totalCount: breeds.length,
-  });
-  markFavorites(list, favoriteIds);
-  renderStats(statsList, calculateStats(items), countBySizeGroup(items), countByCategory(items));
-  status.textContent = `Знайдено ${items.length} ${pluralize(items.length, BREED_FORMS)} із ${breeds.length}`;
-
-  const url = new URL(window.location.href);
-  url.search = stateToSearch(state);
-  window.history.replaceState(null, '', url);
+    state = nextState;
+    const items = applyFilters(breeds, state);
+    renderCatalog(list, items, template, window.location.href, {
+        query: state.query,
+        categoryLabel: CATEGORY_LABELS[state.category],
+        formId: form.id,
+        totalCount: breeds.length,
+    });
+    markFavorites(list, favoriteIds);
+    renderStats(statsList, calculateStats(items), countBySizeGroup(items), countByCategory(items));
+    status.textContent = `Знайдено ${items.length} ${pluralize(items.length, BREED_FORMS)} із ${breeds.length}`;
+    const url = new URL(window.location.href);
+    url.search = stateToSearch(state);
+    window.history.replaceState(null, '', url);
 }
-
 const updateFromFormDebounced = debounce(() => updatePage(readFilterState(form)), 250);
-
 // Усі події форми спливають — обробники на самій формі
 form.addEventListener('input', (event) => {
-  if (event.target.name === 'query') {
-    updateFromFormDebounced();
-  }
+    if (event.target.name === 'query') {
+        updateFromFormDebounced();
+    }
 });
-
 form.addEventListener('change', (event) => {
-  if (event.target.name !== 'query') {
-    updatePage(readFilterState(form));
-  }
+    if (event.target.name !== 'query') {
+        updatePage(readFilterState(form));
+    }
 });
-
 form.addEventListener('submit', (event) => {
-  event.preventDefault();
-  updatePage(readFilterState(form));
+    event.preventDefault();
+    updatePage(readFilterState(form));
 });
-
 // Подія reset настає ДО повернення полів до початкових значень,
 // тому рендеримо з DEFAULT_STATE, а не зчитуємо форму
 form.addEventListener('reset', () => {
-  updatePage({ ...DEFAULT_STATE });
-  // Кнопка «Скинути фільтри» з порожнього стану зникла під час рендеру —
-  // фокус переводимо в поле пошуку, щоб він не загубився
-  if (!document.activeElement || document.activeElement === document.body) {
-    form.elements.query.focus();
-  }
-});
-
-list.addEventListener('click', createCatalogClickHandler({
-  onFavoriteChange: (id, pressed) => {
-    if (pressed) {
-      favoriteIds.add(id);
-    } else {
-      favoriteIds.delete(id);
+    updatePage({ ...DEFAULT_STATE });
+    // Кнопка «Скинути фільтри» з порожнього стану зникла під час рендеру —
+    // фокус переводимо в поле пошуку, щоб він не загубився
+    if (!document.activeElement || document.activeElement === document.body) {
+        form.elements.query.focus();
     }
-    counter.textContent = formatFavorites(favoriteIds.size);
-  },
+});
+list.addEventListener('click', createCatalogClickHandler({
+    onFavoriteChange: (id, pressed) => {
+        if (pressed) {
+            favoriteIds.add(id);
+        }
+        else {
+            favoriteIds.delete(id);
+        }
+        counter.textContent = formatFavorites(favoriteIds.size);
+    },
 }));
-
 writeFilterState(form, state);
 updatePage(state);
+//# sourceMappingURL=main.js.map
