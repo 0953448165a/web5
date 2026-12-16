@@ -1,8 +1,12 @@
 // Модуль даних: лише масив позицій каталогу, без логіки.
 // Назви полів збігаються зі словником моделі (docs/model.md).
 // У ЛР №14–15 цей масив надходитиме з REST API.
+// Анотація readonly Breed[]: кожен об'єкт перевіряється на відповідність
+// інтерфейсу, а методи, що змінюють масив (push, sort, splice), недоступні.
 
-export const breeds = [
+import type { Breed } from './types/breed.js';
+
+export const breeds: readonly Breed[] = [
   {
     id: 1,
     title: 'Лабрадор-ретривер',
