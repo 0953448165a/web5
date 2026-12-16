@@ -1,18 +1,29 @@
-// Власні правила валідації — чисті функції (value, context) → повідомлення.
-// Порожній рядок означає «помилки немає». Правила не звертаються до DOM
-// і не викликають new Date(): поточна дата приходить у context.today ('YYYY-MM-DD'),
-// значення інших полів — у context.values, наявні позиції — у context.items.
+// Власні правила валідації — чисті функції типу Validator:
+// (value, context) → повідомлення. Порожній рядок означає «помилки немає».
+// Правила не звертаються до DOM і не викликають new Date(): поточна дата
+// приходить у context.today ('YYYY-MM-DD'), значення інших полів —
+// у context.values, наявні позиції — у context.items.
+// Типи описують форму даних, а правила — допустимі значення: межі зі
+// словника моделі (довжина, дата, залежність полів) перевіряються тут.
 
+import type { NewBreed } from './types/breed.js';
+import type { FeedbackRequest } from './types/feedback-request.js';
+import type { Validator } from './types/validation.js';
 import { normalize } from './collection.js';
 
-// Нормалізація тексту: пробіли на краях і повтори пробілів
-export function normalizeText(value) {
-  return String(value ?? '').trim().replace(/\s+/g, ' ');
+// Нормалізація тексту: пробіли на краях і повтори пробілів.
+// null — відсутнє поле FormData (виклик із form-data.js).
+export function normalizeText(value: string | null): string {
+  return (value ?? '').trim().replace(/\s+/g, ' ');
 }
 
-// Довжина після trim: minlength рахує пробіли й не перевіряє значення,
-// встановлені скриптом. optional — порожнє значення не перевіряється.
-export function trimmedLength(min, max, { optional = false } = {}) {
+export interface TrimmedLengthOptions {
+  optional?: boolean;
+}
+
+// Фабрика правил: довжина після trim. minlength рахує пробіли й не перевіряє
+// значення, встановлені скриптом. optional — порожнє значення не перевіряється.
+export function trimmedLength(min: number, max: number, { optional = false }: TrimmedLengthOptions = {}): Validator {
   return (value) => {
     const length = normalizeText(value).length;
     if (length === 0) {
@@ -29,7 +40,7 @@ export function trimmedLength(min, max, { optional = false } = {}) {
 }
 
 // Унікальність назви з нормалізацією; позиція, що редагується, — не дублікат
-export function validateTitleUnique(value, context) {
+export const validateTitleUnique: Validator = (value, context) => {
   const needle = normalize(normalizeText(value));
   if (needle === '') {
     return '';
@@ -38,34 +49,36 @@ export function validateTitleUnique(value, context) {
     (item) => item.id !== context.currentId && normalize(item.title) === needle,
   );
   return duplicate ? 'Порода з такою назвою вже є в каталозі' : '';
-}
+};
 
 // Дата додавання не в майбутньому (рядки YYYY-MM-DD порівнюються як дати)
-export function validateNotInFuture(value, context) {
-  return value !== '' && value > context.today
+export const validateNotInFuture: Validator = (value, context) => (
+  value !== '' && value > context.today
     ? 'Дата додавання не може бути в майбутньому'
-    : '';
-}
+    : ''
+);
 
 // Додає дні до дати 'YYYY-MM-DD' (обчислення в UTC, без поточного часу)
-export function addDays(isoDate, days) {
+export function addDays(isoDate: string, days: number): string {
   const date = new Date(`${isoDate}T00:00:00Z`);
   date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString().slice(0, 10);
 }
 
 // Варіант 3, відвідувач: дата консультації не раніше завтрашнього дня
-export function validateFromTomorrow(value, context) {
+export const validateFromTomorrow: Validator = (value, context) => {
   if (value === '') {
     return '';
   }
   const tomorrow = addDays(context.today, 1);
   return value < tomorrow ? `Оберіть дату, не раніше завтрашнього дня (${tomorrow})` : '';
-}
+};
 
 // Варіант 3, адмін: мінімальна тривалість життя не більша за максимальну.
 // Правило стоїть на другому полі пари (lifespanMax) — біля нього й помилка.
-export function validateLifespanRange(value, context) {
+// values.lifespanMin має тип string | undefined (noUncheckedIndexedAccess):
+// компілятор вимагає обробити відсутнє поле.
+export const validateLifespanRange: Validator = (value, context) => {
   const min = context.values.lifespanMin;
   if (value === '' || min === undefined || min === '') {
     return '';
@@ -73,9 +86,11 @@ export function validateLifespanRange(value, context) {
   return Number(value) < Number(min)
     ? `Максимальна тривалість не може бути меншою за мінімальну (${min} р.)`
     : '';
-}
+};
 
-// Правила форми породи (додавання й редагування) за атрибутами name
+// Правила форми породи (додавання й редагування) за атрибутами name.
+// satisfies: кожен ключ — поле моделі NewBreed, описка в ключі — помилка
+// компіляції, а не правило, яке мовчки ніколи не спрацьовує.
 export const BREED_RULES = {
   title: [trimmedLength(2, 60), validateTitleUnique],
   temperament: [trimmedLength(10, 200)],
@@ -83,12 +98,12 @@ export const BREED_RULES = {
   imageAlt: [trimmedLength(5, 120, { optional: true })],
   addedAt: [validateNotInFuture],
   lifespanMax: [validateLifespanRange],
-};
+} satisfies Partial<Record<keyof NewBreed, readonly Validator[]>>;
 
 // Залежні поля: зміна ключа повторно перевіряє поля зі значення
 export const BREED_DEPENDENCIES = {
   lifespanMin: ['lifespanMax'],
-};
+} satisfies Partial<Record<keyof NewBreed, readonly (keyof NewBreed)[]>>;
 
 // Правила форми запиту на консультацію (details.html)
 export const FEEDBACK_RULES = {
@@ -96,4 +111,4 @@ export const FEEDBACK_RULES = {
   contactDate: [validateFromTomorrow],
   contactMethod: [trimmedLength(2, 40, { optional: true })],
   comment: [trimmedLength(10, 500, { optional: true })],
-};
+} satisfies Partial<Record<keyof FeedbackRequest, readonly Validator[]>>;
