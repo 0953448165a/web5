@@ -32,9 +32,20 @@ export function formatWeight(value) {
 export function formatDate(isoDate) {
     return dateFormat.format(new Date(isoDate));
 }
-// Категорія форми (one, few, many, other) → відповідне слово
+// select() повертає LDMLPluralRule — будь-яку з шести категорій Unicode
+// (zero, one, two, few, many, other). Українська використовує чотири;
+// решту (zero, two) явно відправляємо до other звичайним звуженням.
+// Дробові числа (1,5) мають категорію other.
 export function pluralize(count, forms) {
-    return forms[pluralRules.select(count)];
+    const rule = pluralRules.select(count);
+    switch (rule) {
+        case 'one':
+        case 'few':
+        case 'many':
+            return forms[rule];
+        default:
+            return forms.other;
+    }
 }
 export function formatFavorites(count) {
     return `У вибраному ${count} ${pluralize(count, BREED_FORMS)}`;
@@ -62,6 +73,53 @@ const averageFormat = new Intl.NumberFormat('uk-UA', {
 export function formatAverageWeight(value) {
     return value === null ? '—' : averageFormat.format(value);
 }
-export const CATEGORY_LABELS = { all: 'Усі', dogs: 'Собаки', cats: 'Коти', rabbits: 'Кролики', other: 'Інше' };
-export const SIZE_LABELS = { small: 'мала', medium: 'середня', large: 'велика' };
+// ---------- Підписи значень переліків ----------
+// Вичерпна перевірка: якщо до переліку додати значення й забути case,
+// у гілці default value матиме тип цього значення, а не never, —
+// і виклик assertNever стане помилкою компіляції.
+export function assertNever(value) {
+    throw new Error(`Неочікуване значення: ${String(value)}`);
+}
+export function categoryLabel(category) {
+    switch (category) {
+        case 'dogs':
+            return 'Собаки';
+        case 'cats':
+            return 'Коти';
+        case 'rabbits':
+            return 'Кролики';
+        case 'other':
+            return 'Інше';
+        default:
+            return assertNever(category);
+    }
+}
+// Варіант 3: вичерпна перевірка для підпису розмірної групи
+export function sizeGroupLabel(sizeGroup) {
+    switch (sizeGroup) {
+        case 'small':
+            return 'мала';
+        case 'medium':
+            return 'середня';
+        case 'large':
+            return 'велика';
+        default:
+            return assertNever(sizeGroup);
+    }
+}
+// Об'єкти підписів для JavaScript-модулів (stats.js, main.js).
+// Тексти не повторюються: їх дають функції з вичерпною перевіркою,
+// а тип Record вимагає ключ для кожного значення переліку.
+export const CATEGORY_LABELS = {
+    all: 'Усі',
+    dogs: categoryLabel('dogs'),
+    cats: categoryLabel('cats'),
+    rabbits: categoryLabel('rabbits'),
+    other: categoryLabel('other'),
+};
+export const SIZE_LABELS = {
+    small: sizeGroupLabel('small'),
+    medium: sizeGroupLabel('medium'),
+    large: sizeGroupLabel('large'),
+};
 //# sourceMappingURL=format.js.map
