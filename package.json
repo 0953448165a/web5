@@ -1,0 +1,16 @@
+{
+  "name": "breeds-catalog",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Каталог порід тварин — навчальний проєкт (варіант 3)",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "typecheck": "tsc --noEmit",
+    "checks": "tsc && node js/checks.js"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}
