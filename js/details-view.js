@@ -2,7 +2,7 @@
 // через параметри; дані виводяться лише через textContent і властивості.
 import { createCard } from './card.js';
 import { requireElement } from './dom.js';
-import { CATEGORY_LABELS, SIZE_LABELS, formatDate, formatPrice, formatWeight, formatYears, formatYesNo } from './format.js';
+import { CATEGORY_LABELS, SIZE_LABELS, buildPageTitle, formatDate, formatPrice, formatWeight, formatYears, formatYesNo } from './format.js';
 const RELATED_LIMIT = 3;
 function createParagraph(text) {
     const paragraph = document.createElement('p');
@@ -76,7 +76,7 @@ function createTips(tips) {
     list.append(...tips.map(createTip));
     return list;
 }
-export function renderDetails(root, { item, tips, related }, templates) {
+function renderDetails(root, { item, tips, related }, templates) {
     const fragment = document.importNode(templates.details.content, true);
     const find = (selector, type) => requireElement(selector, type, fragment);
     find('.details__title', HTMLElement).textContent = item.title;
@@ -100,27 +100,35 @@ export function renderDetails(root, { item, tips, related }, templates) {
         find('.details__related', HTMLElement).replaceChildren(...shown.map((other) => createCard(other, templates.card, window.location.href)));
     root.replaceChildren(fragment);
 }
-// Стани без даних: завантаження, «не знайдено», збій
-function renderState(root, title, ...content) {
-    const heading = document.createElement('h1');
-    heading.textContent = title;
-    const box = document.createElement('div');
-    box.className = 'details__not-found';
-    box.append(...content);
-    root.replaceChildren(heading, box);
+function setTitle(view, title) {
+    document.title = buildPageTitle(title);
+    view.breadcrumb.textContent = title;
 }
-function createCatalogLink() {
-    const link = document.createElement('a');
-    link.href = 'index.html';
-    link.textContent = 'Повернутися до каталогу';
-    const paragraph = document.createElement('p');
-    paragraph.append(link);
-    return paragraph;
+export function renderDetailsState(view, state) {
+    view.root.setAttribute('aria-busy', String(state.status === 'loading'));
+    view.status.textContent = state.status === 'loading' ? 'Завантаження…' : '';
+    view.notFound.hidden = state.status !== 'not-found';
+    view.error.hidden = state.status !== 'error';
+    view.consult.hidden = state.status !== 'success';
+    if (state.status !== 'success')
+        view.root.replaceChildren();
+    switch (state.status) {
+        case 'loading':
+            setTitle(view, 'Порода');
+            return;
+        case 'success':
+            renderDetails(view.root, state.data, view.templates);
+            view.codeField.value = state.data.item.code;
+            setTitle(view, state.data.item.title);
+            return;
+        case 'not-found':
+            setTitle(view, 'Позицію не знайдено');
+            return;
+        case 'error':
+            view.errorText.textContent = state.message;
+            view.retryButton.hidden = !state.canRetry;
+            setTitle(view, 'Збій завантаження');
+            return;
+    }
 }
-export function renderNotFound(root) {
-    renderState(root, 'Позицію не знайдено', createParagraph('Такої породи немає в каталозі: адреса неповна або порода була видалена.'), createCatalogLink());
-}
-export function renderFailure(root) {
-    renderState(root, 'Не вдалося завантажити породу', createParagraph('Сервіс тимчасово недоступний. Спробуйте оновити сторінку трохи пізніше.'), createCatalogLink());
-}
-//# sourceMappingURL=details.js.map
+//# sourceMappingURL=details-view.js.map

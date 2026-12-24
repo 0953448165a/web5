@@ -1,14 +1,18 @@
 // Точка входу сторінки редагування: форма заповнюється даними породи
 // з сервісу за параметром id з адресного рядка.
+import { readDataSource } from './config.js';
 import { createService } from './create-service.js';
 import { requireElement } from './dom.js';
 import { NotFoundError } from './errors.js';
 import { fillItemForm, formDataToItem } from './form-data.js';
 import { attachLiveValidation, clearFormErrors, renderErrorSummary, validateForm } from './form-validation.js';
 import { buildPageTitle, parseIdParam } from './format.js';
+import { describeError } from './load-state.js';
+import { readMockOptions } from './mock-service.js';
 import { renderPreview } from './preview.js';
 import { BREED_DEPENDENCIES, BREED_RULES } from './validators.js';
-const service = createService(window.location.search);
+const pageUrl = new URL(window.location.href);
+const service = createService(readDataSource(pageUrl), readMockOptions(pageUrl.search));
 const form = requireElement('#breed-edit-form', HTMLFormElement);
 const summary = requireElement('#breed-edit-summary', HTMLElement);
 const status = requireElement('#breed-edit-status', HTMLElement);
@@ -82,7 +86,7 @@ async function loadPage(id) {
         if (error instanceof NotFoundError)
             showNotFound();
         else
-            status.textContent = 'Не вдалося завантажити породу. Спробуйте оновити сторінку.';
+            status.textContent = describeError(error).message;
         console.error(error);
     }
 }

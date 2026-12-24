@@ -2,7 +2,7 @@
 // Назви полів збігаються зі словником моделі (docs/model.md).
 export const breeds = [
     {
-        id: '1',
+        id: 'b1',
         title: 'Лабрадор-ретривер',
         code: 'DG-001',
         category: 'dogs',
@@ -28,7 +28,7 @@ export const breeds = [
         ],
     },
     {
-        id: '2',
+        id: 'b2',
         title: 'Німецька вівчарка',
         code: 'DG-002',
         category: 'dogs',
@@ -54,7 +54,7 @@ export const breeds = [
         ],
     },
     {
-        id: '3',
+        id: 'b3',
         title: 'Чихуахуа',
         code: 'DG-003',
         category: 'dogs',
@@ -80,7 +80,7 @@ export const breeds = [
         ],
     },
     {
-        id: '4',
+        id: 'b4',
         title: 'Американський стаффордширський тер’єр',
         code: 'DG-004',
         category: 'dogs',
@@ -106,7 +106,7 @@ export const breeds = [
         ],
     },
     {
-        id: '5',
+        id: 'b5',
         title: 'Джек-рассел-тер’єр',
         code: 'DG-005',
         category: 'dogs',
@@ -132,7 +132,7 @@ export const breeds = [
         ],
     },
     {
-        id: '6',
+        id: 'b6',
         title: 'Мейн-кун',
         code: 'CT-001',
         category: 'cats',
@@ -158,7 +158,7 @@ export const breeds = [
         ],
     },
     {
-        id: '7',
+        id: 'b7',
         title: 'Британська короткошерста',
         code: 'CT-002',
         category: 'cats',
@@ -184,7 +184,7 @@ export const breeds = [
         ],
     },
     {
-        id: '8',
+        id: 'b8',
         title: 'Бенгальська кішка',
         code: 'CT-003',
         category: 'cats',
@@ -210,7 +210,7 @@ export const breeds = [
         ],
     },
     {
-        id: '9',
+        id: 'b9',
         title: 'Фландрський гігант',
         code: 'RB-001',
         category: 'rabbits',
@@ -236,7 +236,7 @@ export const breeds = [
         ],
     },
     {
-        id: '10',
+        id: 'b10',
         title: 'Єгипетська мау',
         code: 'CT-004',
         category: 'cats',
@@ -262,7 +262,7 @@ export const breeds = [
         ],
     },
     {
-        id: '11',
+        id: 'b11',
         title: 'Ірландський сетер',
         code: 'DG-006',
         category: 'dogs',
@@ -288,7 +288,7 @@ export const breeds = [
         ],
     },
     {
-        id: '12',
+        id: 'b12',
         title: 'Їздова лайка',
         code: 'DG-007',
         category: 'dogs',
@@ -314,7 +314,7 @@ export const breeds = [
         ],
     },
     {
-        id: '13',
+        id: 'b13',
         title: 'Ґолден-ретривер',
         code: 'DG-008',
         category: 'dogs',
@@ -340,7 +340,7 @@ export const breeds = [
         ],
     },
     {
-        id: '14',
+        id: 'b14',
         title: 'Гаванський бішон',
         code: 'DG-009',
         category: 'dogs',
@@ -366,7 +366,7 @@ export const breeds = [
         ],
     },
     {
-        id: '15',
+        id: 'b15',
         title: 'Ексотична короткошерста',
         code: 'CT-005',
         category: 'cats',
@@ -392,7 +392,7 @@ export const breeds = [
         ],
     },
     {
-        id: '16',
+        id: 'b16',
         title: 'Жорсткошерстий фокстер’єр',
         code: 'DG-010',
         category: 'dogs',

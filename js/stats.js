@@ -1,4 +1,5 @@
 // Панель статистики відібраних позицій: список визначень <dl>.
+import { CATEGORIES } from './types/breed.js';
 import { calculateStats, countByCategory, countBySizeGroup } from './collection.js';
 import { BREED_FORMS, CATEGORY_LABELS, SIZE_LABELS, formatAverageWeight, formatWeight, pluralize } from './format.js';
 function createPair(term, value) {
@@ -23,7 +24,14 @@ function createCountList(counts, labels) {
     }));
     return list;
 }
+const PENDING = '…';
+// null — дані ще не отримано: ті самі рядки із заповнювачем, тож
+// панель не змінює розміру, коли каталог завантажиться
 export function renderStats(container, items) {
+    if (items === null) {
+        container.replaceChildren(...['Порід відібрано', 'Середня вага', 'Найлегша', 'Найважча', 'Гіпоалергенних'].map((term) => createPair(term, PENDING)), createPair('За розмірними групами', createCountList([['small', PENDING], ['medium', PENDING], ['large', PENDING]], SIZE_LABELS)), createPair('За категоріями', createCountList(CATEGORIES.map((key) => [key, PENDING]), CATEGORY_LABELS)));
+        return;
+    }
     const stats = calculateStats(items);
     container.replaceChildren(createPair('Порід відібрано', `${stats.count} ${pluralize(stats.count, BREED_FORMS)}`), createPair('Середня вага', formatAverageWeight(stats.averageWeight)), createPair('Найлегша', describeBreed(stats.lightest)), createPair('Найважча', describeBreed(stats.heaviest)), createPair('Гіпоалергенних', String(stats.hypoallergenic)), createPair('За розмірними групами', createCountList(countBySizeGroup(items), SIZE_LABELS)), createPair('За категоріями', createCountList(countByCategory(items), CATEGORY_LABELS)));
 }
