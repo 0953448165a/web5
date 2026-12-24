@@ -165,6 +165,11 @@
   // auto-fill зберігає порожні стовпці, тож картки останнього
   // неповного ряду мають ту саму ширину, що й у повних рядах.
   // min(100%, 17rem) — без переповнення на екрані 320px.
+  // Місце під список до запуску JavaScript: статистика не зсувається
+  .catalog__list[aria-busy="true"]:empty {
+    min-block-size: 100vh;
+  }
+
   .catalog__list {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
