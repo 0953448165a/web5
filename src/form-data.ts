@@ -1,7 +1,6 @@
-// Перетворення даних форми на об'єкт моделі та заповнення форми даними.
+// Перетворення даних форми на об'єкт моделі.
 
-import type { Breed, Category, NewBreed } from './types/breed.js';
-import { isFormField } from './dom.js';
+import type { Category, NewBreed } from './types/breed.js';
 import { isCategory, isSizeGroup } from './parse.js';
 import { normalizeText } from './validators.js';
 
@@ -56,15 +55,4 @@ export function formDataToItem(formData: FormData): NewBreed | null {
     available: formData.has('available'),
     stats: [],
   };
-}
-
-// Заповнення форми властивостями (не атрибутами) за полями моделі
-export function fillItemForm(form: HTMLFormElement, item: Breed): void {
-  const values = new Map<string, unknown>(Object.entries(item));
-  for (const field of form.elements) {
-    if (!isFormField(field) || field.type === 'file' || !values.has(field.name)) continue;
-    const value = values.get(field.name);
-    if (field instanceof HTMLInputElement && field.type === 'checkbox') field.checked = value === true;
-    else field.value = String(value);
-  }
 }
