@@ -5,6 +5,9 @@
 export const API_BASE_URL = 'http://localhost:3000/';
 export const REQUEST_TIMEOUT_MS = 5000;
 
+// Параметри налагодження зберігаються під час переходів між сторінками
+export const DEBUG_PARAMS = ['source', 'delay', 'failureRate'] as const;
+
 export type DataSource = 'api' | 'mock';
 
 const LOCAL_HOSTS: readonly string[] = ['localhost', '127.0.0.1'];

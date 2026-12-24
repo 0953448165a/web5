@@ -2,12 +2,18 @@
 // не звертаються до DOM і не змінюють аргументів.
 
 import type { SizeGroup } from './types/breed.js';
-import type { CategoryFilter } from './types/filter-state.js';
+import type { CategoryFilter } from './types/catalog-query.js';
+import { DEBUG_PARAMS } from './config.js';
 
-// Адреса сторінки деталей: URL і searchParams кодують значення самі
-export function buildDetailsUrl(id: string, baseUrl: string): string {
-  const url = new URL('details.html', baseUrl);
-  url.searchParams.set('id', id);
+// Адреса іншої сторінки сайту: URL і searchParams кодують значення самі
+export function buildPageUrl(page: string, params: Readonly<Record<string, string>>, currentUrl: string): string {
+  const current = new URL(currentUrl);
+  const url = new URL(page, current);
+  for (const [name, value] of Object.entries(params)) url.searchParams.set(name, value);
+  for (const name of DEBUG_PARAMS) {
+    const value = current.searchParams.get(name);
+    if (value !== null) url.searchParams.set(name, value);
+  }
   return url.href;
 }
 
@@ -75,8 +81,9 @@ export function formatFavorites(count: number): string {
   return `У вибраному ${count} ${pluralize(count, BREED_FORMS)}`;
 }
 
-export function formatFound(count: number): string {
-  return `Знайдено ${count} ${pluralize(count, BREED_FORMS)}`;
+export function formatFound(total: number, page: number, pages: number): string {
+  const place = pages > 1 ? `, сторінка ${page} з ${pages}` : '';
+  return `Знайдено ${total} ${pluralize(total, BREED_FORMS)}${place}`;
 }
 
 // Параметр id з адреси: непорожній рядок розумної довжини або null
