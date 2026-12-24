@@ -1,60 +1,58 @@
 // Точка входу сторінки деталей: створює сервіс, знаходить елементи,
 // завантажує породу за параметром id.
 
+import { REQUEST_TIMEOUT_MS, readDataSource } from './config.js';
 import { createService } from './create-service.js';
 import { loadDetails } from './details-loader.js';
-import { renderDetails, renderFailure, renderNotFound } from './details.js';
+import { renderDetailsState } from './details-view.js';
+import type { DetailsView } from './details-view.js';
 import { requireElement } from './dom.js';
 import { NotFoundError } from './errors.js';
-import { buildPageTitle, parseIdParam } from './format.js';
-import { REQUEST_TIMEOUT_MS } from './catalog.js';
+import { parseIdParam } from './format.js';
+import { describeError } from './load-state.js';
+import { readMockOptions } from './mock-service.js';
+import { READ_RETRY, retry } from './retry.js';
 
-const service = createService(window.location.search);
-const root = requireElement('#details-root', HTMLElement);
-const status = requireElement('#details-status', HTMLElement);
-const breadcrumb = requireElement('#breadcrumb-current', HTMLElement);
-const consult = requireElement('#consult', HTMLElement);
-const codeField = requireElement('#breed-code-field', HTMLInputElement);
-const templates = {
-  details: requireElement('#details-template', HTMLTemplateElement),
-  card: requireElement('#card-template', HTMLTemplateElement),
+const pageUrl = new URL(window.location.href);
+const service = createService(readDataSource(pageUrl), readMockOptions(pageUrl.search));
+const view: DetailsView = {
+  root: requireElement('#details-root', HTMLElement),
+  status: requireElement('#details-status', HTMLElement),
+  notFound: requireElement('#details-not-found', HTMLElement),
+  error: requireElement('#details-error', HTMLElement),
+  errorText: requireElement('#details-error-text', HTMLElement),
+  retryButton: requireElement('#details-retry', HTMLButtonElement),
+  breadcrumb: requireElement('#breadcrumb-current', HTMLElement),
+  consult: requireElement('#consult', HTMLElement),
+  codeField: requireElement('#breed-code-field', HTMLInputElement),
+  templates: {
+    details: requireElement('#details-template', HTMLTemplateElement),
+    card: requireElement('#card-template', HTMLTemplateElement),
+  },
 };
 
-function setPageTitle(title: string): void {
-  document.title = buildPageTitle(title);
-  breadcrumb.textContent = title;
-}
-
-function showNotFound(): void {
-  renderNotFound(root);
-  setPageTitle('Позицію не знайдено');
-}
-
 async function loadPage(id: string): Promise<void> {
-  root.setAttribute('aria-busy', 'true');
-  status.textContent = 'Завантаження…';
+  renderDetailsState(view, { status: 'loading' });
   const startedAt = performance.now();
   try {
-    const data = await loadDetails(service, id, AbortSignal.timeout(REQUEST_TIMEOUT_MS));
-    renderDetails(root, data, templates);
-    setPageTitle(data.item.title);
-    codeField.value = data.item.code;
-    consult.hidden = false;
+    const data = await retry(
+      () => loadDetails(service, id, AbortSignal.timeout(REQUEST_TIMEOUT_MS)),
+      READ_RETRY,
+    );
+    renderDetailsState(view, { status: 'success', data });
     console.info(`Сторінку деталей завантажено за ${Math.round(performance.now() - startedAt)} мс`);
   } catch (error) {
-    if (error instanceof NotFoundError) {
-      showNotFound();
-    } else {
-      renderFailure(root);
-      setPageTitle('Збій завантаження');
-    }
     console.error(error);
-  } finally {
-    root.removeAttribute('aria-busy');
-    status.textContent = '';
+    renderDetailsState(view, error instanceof NotFoundError
+      ? { status: 'not-found' }
+      : { status: 'error', ...describeError(error) });
   }
 }
 
-const id = parseIdParam(window.location.search);
-if (id === null) showNotFound();
-else void loadPage(id);
+const id = parseIdParam(pageUrl.search);
+if (id === null) {
+  renderDetailsState(view, { status: 'not-found' });
+} else {
+  view.retryButton.addEventListener('click', () => void loadPage(id));
+  void loadPage(id);
+}

@@ -34,6 +34,15 @@
       </ol>
     </nav>
     <p class="catalog__status" id="details-status" role="status"></p>
+    <div class="details__not-found" id="details-not-found" hidden>
+      <h1>Позицію не знайдено</h1>
+      <p>Такої породи немає в каталозі: адреса неповна або порода була видалена.</p>
+      <p><a href="index.html">Повернутися до каталогу</a></p>
+    </div>
+    <div class="alert" id="details-error" role="alert" hidden>
+      <p id="details-error-text"></p>
+      <button class="button" id="details-retry" type="button">Спробувати ще раз</button>
+    </div>
     <div class="details" id="details-root">
       <noscript>
         <p>Сторінка деталей формується засобами JavaScript. Увімкніть JavaScript у браузері або поверніться до <a href="index.html">каталогу</a>.</p>
