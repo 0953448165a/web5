@@ -3,16 +3,19 @@
 import type { Breed } from './types/breed.js';
 import type { Tip } from './types/tip.js';
 import type { BreedService } from './breed-service.js';
-import { filterByQuery } from './collection.js';
+import { applyQuery, filterByQuery } from './collection.js';
 import { delay } from './delay.js';
 import { NotFoundError, ServiceError } from './errors.js';
+import { paginate } from './paginate.js';
 import { isBreed, isTip, parseList, parseOne } from './parse.js';
+import { PER_PAGE } from './types/catalog-query.js';
 
 export interface MockOptions {
   readonly minDelayMs: number;
   readonly maxDelayMs: number;
   readonly failureRate: number; // 0 — ніколи, 1 — завжди
   readonly random: () => number; // Math.random або передбачуване джерело
+  readonly createId: () => string; // id нової породи
 }
 
 export const DEFAULT_MOCK_OPTIONS: MockOptions = {
@@ -20,6 +23,7 @@ export const DEFAULT_MOCK_OPTIONS: MockOptions = {
   maxDelayMs: 1200,
   failureRate: 0,
   random: Math.random,
+  createId: () => crypto.randomUUID(),
 };
 
 function pickDelay({ minDelayMs, maxDelayMs, random }: MockOptions): number {
@@ -35,10 +39,14 @@ async function respond(body: unknown, options: MockOptions, signal?: AbortSignal
 }
 
 export function createMockService(
-  breeds: readonly Breed[],
-  tips: readonly Tip[],
+  initialBreeds: readonly Breed[],
+  initialTips: readonly Tip[],
   options: MockOptions = DEFAULT_MOCK_OPTIONS,
 ): BreedService {
+  // Зміни живуть у пам'яті сторінки: після перезавантаження дані початкові
+  let breeds = initialBreeds;
+  let tips = initialTips;
+
   return {
     async getBreeds(signal) {
       return parseList(await respond(breeds, options, signal), isBreed);
@@ -59,6 +67,30 @@ export function createMockService(
     async getTips(breedId, signal) {
       const found = tips.filter((tip) => tip.breedId === breedId);
       return parseList(await respond(found, options, signal), isTip);
+    },
+    async getPage(query, signal) {
+      const page = paginate(applyQuery(breeds, query), query.page, PER_PAGE);
+      return { ...page, data: parseList(await respond(page.data, options, signal), isBreed) };
+    },
+    async createBreed(item, signal) {
+      await respond(null, options, signal);
+      const created: Breed = { ...item, id: options.createId() };
+      breeds = [...breeds, created];
+      return created;
+    },
+    async updateBreed(id, patch, signal) {
+      await respond(null, options, signal);
+      const original = breeds.find((breed) => breed.id === id);
+      if (original === undefined) throw new NotFoundError(id);
+      const updated: Breed = { ...original, ...patch };
+      breeds = breeds.map((breed) => (breed.id === id ? updated : breed));
+      return updated;
+    },
+    async deleteBreed(id, signal) {
+      await respond(null, options, signal);
+      if (!breeds.some((breed) => breed.id === id)) throw new NotFoundError(id);
+      breeds = breeds.filter((breed) => breed.id !== id);
+      tips = tips.filter((tip) => tip.breedId !== id);
     },
   };
 }
