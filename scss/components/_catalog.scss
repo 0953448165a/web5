@@ -65,13 +65,14 @@
 
   // ---- Повідомлення про кількість знайдених (жива область) ----
   .catalog__status {
+    min-block-size: 1lh; // місце під текст статусу до його появи
     margin-block: 0 var(--space-m);
     font-weight: 600;
   }
 
   // ---- Панель статистики (ЛР №9): сітка пар «назва – значення» ----
   .stats {
-    margin-block-end: var(--space-l);
+    margin-block: var(--space-l);
     padding: var(--space-m);
     background-color: var(--color-surface);
     border: 1px solid var(--color-border);
@@ -86,6 +87,7 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
     gap: var(--space-s) var(--space-m);
+    min-block-size: 14.5rem; // панель не змінює висоти, коли з'являються дані
     margin: 0;
 
     dt {
@@ -97,6 +99,7 @@
     }
 
     dd {
+      min-block-size: 2lh; // «Назва (вага)» може зайняти два рядки
       margin: 0;
       font-weight: 600;
     }
@@ -202,17 +205,74 @@
     text-align: center;
   }
 
-  // Список без жодної картки (:empty) — підказка через ::before.
-  // Псевдоелемент сіткового контейнера є елементом сітки, тому його
-  // явно розміщено на всю ширину, як і .catalog__empty.
-  .catalog__list:empty::before {
-    content: 'Каталог порожній';
-    grid-column: 1 / -1;
+  // ---- Повідомлення про збій (role="alert") ----
+  .alert {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-m);
     padding: var(--space-l);
-    border: 2px dashed var(--color-border);
+    background-color: var(--color-surface);
+    border: 2px solid var(--color-error);
     border-radius: var(--radius-card);
-    color: var(--color-text-muted);
-    text-align: center;
+    font-size: 1.125rem;
+
+    p {
+      margin: 0;
+    }
+
+    p::before {
+      content: '\26A0\00a0'; // ознака не лише кольором
+    }
+  }
+
+  // ---- Скелетні картки ----
+  // Розміри блоків повторюють рядки картки, тож після завантаження
+  // вміст під каталогом майже не зсувається.
+  .skeleton {
+    box-shadow: none;
+  }
+
+  .skeleton__block {
+    background-color: var(--color-surface-alt);
+    border-radius: var(--radius-s);
+  }
+
+  .skeleton__block--image {
+    aspect-ratio: 4 / 3;
+  }
+
+  .skeleton__block--title {
+    inline-size: 70%;
+    block-size: 1.75rem;
+  }
+
+  .skeleton__block--badges {
+    inline-size: 60%;
+    block-size: 1.5rem;
+  }
+
+  .skeleton__block--text {
+    block-size: 5rem;
+  }
+
+  .skeleton__block--facts {
+    block-size: 9rem;
+  }
+
+  .skeleton__block--actions {
+    block-size: 5rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .skeleton__block {
+      animation: skeleton-pulse 1.4s ease-in-out infinite;
+    }
+  }
+
+  @keyframes skeleton-pulse {
+    50% {
+      opacity: 0.45;
+    }
   }
 
   // ---- Сторінка деталей: Grid ----
@@ -311,11 +371,6 @@
     margin-block-start: var(--space-xs);
     color: var(--color-text-muted);
     font-size: 0.875rem;
-  }
-
-  // Каталог завантажується: попередні картки приглушено
-  .catalog__list[aria-busy='true'] {
-    opacity: 0.6;
   }
 
   // Стан «Позицію не знайдено» (ЛР №8)
