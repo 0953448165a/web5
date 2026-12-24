@@ -7,7 +7,7 @@
   <meta name="description" content="Навчальна імітація адміністративного інтерфейсу: таблиця порід та форма додавання.">
   <link rel="icon" href="images/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/main.css">
-  <script type="module" src="js/admin-page.js"></script>
+  <script type="module" src="js/create-page.js"></script>
 </head>
 <body class="page">
   <a class="skip-link" href="#main">Перейти до вмісту</a>
@@ -21,7 +21,7 @@
     </nav>
     <form class="search" action="index.html" method="get" role="search">
       <label class="form__label form__label--inline" for="site-search">Пошук породи</label>
-      <input class="form__field" id="site-search" name="query" type="search" maxlength="60" autocomplete="off">
+      <input class="form__field" id="site-search" name="q" type="search" maxlength="60" autocomplete="off">
       <button class="button" type="submit">Знайти</button>
     </form>
   </header>
@@ -30,6 +30,7 @@
     <p>Ця сторінка — навчальна імітація адміністративного інтерфейсу. Посилання в підвалі й перевірка полів у браузері не захищають дані: контроль доступу та остаточна перевірка виконуються на сервері.</p>
     <h2>Породи каталогу</h2>
     <p>Посилання «Редагувати» відкриває форму, заповнену даними породи за параметром <code>id</code> в адресі.</p>
+    <p class="catalog__status" id="breed-rows-status" role="status"></p>
     <div class="table-wrap" role="region" aria-labelledby="table-caption" tabindex="0">
     <table class="data-table">
       <caption id="table-caption">Породи каталогу</caption>
@@ -43,108 +44,11 @@
           <th scope="col">Дії</th>
         </tr>
       </thead>
-      <tbody>
-        <tr>
-          <th scope="row">Лабрадор-ретривер</th>
-          <td>Собаки</td>
-          <td>велика</td>
-          <td class="data-table__num"><data value="29.0">29.0 кг</data></td>
-          <td>підходить</td>
-          <td>
-            <div class="row-actions">
-              <a class="row-actions__link" href="admin-edit.html?id=b1">Редагувати Лабрадор-ретривер</a>
-            </div>
-          </td>
-        </tr>
-        <tr>
-          <th scope="row">Німецька вівчарка</th>
-          <td>Собаки</td>
-          <td>велика</td>
-          <td class="data-table__num"><data value="32.0">32.0 кг</data></td>
-          <td>не підходить</td>
-          <td>
-            <div class="row-actions">
-              <a class="row-actions__link" href="admin-edit.html?id=b2">Редагувати Німецька вівчарка</a>
-            </div>
-          </td>
-        </tr>
-        <tr>
-          <th scope="row">Чихуахуа</th>
-          <td>Собаки</td>
-          <td>мала</td>
-          <td class="data-table__num"><data value="2.5">2.5 кг</data></td>
-          <td>підходить</td>
-          <td>
-            <div class="row-actions">
-              <a class="row-actions__link" href="admin-edit.html?id=b3">Редагувати Чихуахуа</a>
-            </div>
-          </td>
-        </tr>
-        <tr>
-          <th scope="row">Джек-рассел-тер’єр</th>
-          <td>Собаки</td>
-          <td>мала</td>
-          <td class="data-table__num"><data value="6.5">6.5 кг</data></td>
-          <td>підходить</td>
-          <td>
-            <div class="row-actions">
-              <a class="row-actions__link" href="admin-edit.html?id=b5">Редагувати Джек-рассел-тер’єр</a>
-            </div>
-          </td>
-        </tr>
-        <tr>
-          <th scope="row">Мейн-кун</th>
-          <td>Коти</td>
-          <td>велика</td>
-          <td class="data-table__num"><data value="7.5">7.5 кг</data></td>
-          <td>підходить</td>
-          <td>
-            <div class="row-actions">
-              <a class="row-actions__link" href="admin-edit.html?id=b6">Редагувати Мейн-кун</a>
-            </div>
-          </td>
-        </tr>
-        <tr>
-          <th scope="row">Британська короткошерста</th>
-          <td>Коти</td>
-          <td>середня</td>
-          <td class="data-table__num"><data value="5.5">5.5 кг</data></td>
-          <td>підходить</td>
-          <td>
-            <div class="row-actions">
-              <a class="row-actions__link" href="admin-edit.html?id=b7">Редагувати Британська короткошерста</a>
-            </div>
-          </td>
-        </tr>
-        <tr>
-          <th scope="row">Бенгальська кішка</th>
-          <td>Коти</td>
-          <td>середня</td>
-          <td class="data-table__num"><data value="5.0">5.0 кг</data></td>
-          <td>підходить</td>
-          <td>
-            <div class="row-actions">
-              <a class="row-actions__link" href="admin-edit.html?id=b8">Редагувати Бенгальська кішка</a>
-            </div>
-          </td>
-        </tr>
-        <tr>
-          <th scope="row">Фландрський гігант</th>
-          <td>Кролики</td>
-          <td>велика</td>
-          <td class="data-table__num"><data value="6.0">6.0 кг</data></td>
-          <td>не підходить</td>
-          <td>
-            <div class="row-actions">
-              <a class="row-actions__link" href="admin-edit.html?id=b9">Редагувати Фландрський гігант</a>
-            </div>
-          </td>
-        </tr>
-      </tbody>
+      <tbody id="breed-rows"></tbody>
     </table>
     </div>
     <h2 id="add-title">Додати породу</h2>
-    <p>Поля, позначені <span class="form__required-mark">*</span>, обов’язкові.</p>
+    <p>Поля, позначені <span class="form__required-mark">*</span>, обов’язкові. Нова порода отримує типове зображення своєї категорії.</p>
     <div class="error-summary" id="breed-form-summary" tabindex="-1" hidden></div>
     <form class="form" id="breed-form" action="admin.html" method="get" aria-labelledby="add-title">
       <fieldset class="form__group">
@@ -216,12 +120,6 @@
       <fieldset class="form__group">
         <legend class="form__legend">Опис і стан</legend>
         <div class="form__row">
-          <label class="form__label" for="breed-image">Зображення</label>
-          <input class="form__field" id="breed-image" name="image" type="file" accept=".svg,.webp,.png,.jpg,image/svg+xml,image/webp,image/png,image/jpeg" aria-describedby="breed-image-hint breed-image-error">
-          <p class="form__hint" id="breed-image-hint">Файл SVG, WebP, PNG або JPG. Поле не обов’язкове.</p>
-          <p class="form__error" id="breed-image-error"></p>
-        </div>
-        <div class="form__row">
           <label class="form__label" for="breed-imageAlt">Опис зображення (alt)</label>
           <input class="form__field" id="breed-imageAlt" name="imageAlt" type="text" maxlength="120" autocomplete="off" aria-describedby="breed-imageAlt-hint breed-imageAlt-error">
           <p class="form__hint" id="breed-imageAlt-hint">Що зображено на фото: 5–120 символів. Необов’язково.</p>
@@ -261,42 +159,6 @@
       </div>
     </form>
     <p class="form__status" id="breed-form-status" role="status"></p>
-    <section class="preview" id="breed-preview" aria-labelledby="preview-title" hidden>
-      <h2 id="preview-title">Попередній перегляд нової породи</h2>
-      <p>Так нова порода виглядатиме в каталозі. Масив даних каталогу не змінюється: у ЛР №15 цей об’єкт буде надіслано на сервер.</p>
-      <ul class="catalog__list preview__list" id="breed-preview-list"></ul>
-      <h3>Об’єкт моделі (JSON)</h3>
-      <pre class="preview__json"><code id="breed-preview-json"></code></pre>
-    </section>
-    <template id="card-template">
-        <li class="catalog__item">
-          <article class="card">
-            <img class="card__image" src="images/dog.svg" alt="" width="400" height="300" loading="lazy">
-            <h3 class="card__title"></h3>
-            <p class="card__meta">
-              <span class="badge card__category"></span>
-              <span class="badge card__size"></span>
-            </p>
-            <p class="card__text"></p>
-            <ul class="card__facts">
-              <li class="card__price-item"><strong>Ціна:</strong> <data class="card__price" value="0"></data></li>
-              <li class="card__status"><strong>Середня вага:</strong> <data class="card__weight-value" value="0"></data></li>
-              <li class="card__status card__apartment"><strong>Для квартири:</strong> <span class="card__apartment-value"></span></li>
-              <li class="card__status card__hypoallergenic"><strong>Гіпоалергенна:</strong> <span class="card__hypoallergenic-value"></span></li>
-              <li class="card__status card__available"><strong>Молодняк:</strong> <span class="card__available-value"></span></li>
-              <li class="card__status card__added"><strong>Додано:</strong> <time class="card__date" datetime="2024-01-01"></time></li>
-            </ul>
-            <div class="card__actions">
-              <button class="button button--small button--ghost card__favorite" type="button" data-action="favorite" aria-pressed="false">У вибране</button>
-              <button class="button button--small button--ghost" type="button" data-action="toggle-description" aria-expanded="false" aria-controls="card-description">Показати опис</button>
-              <a class="card__more" href="details.html">Детальніше<span class="visually-hidden card__more-title"></span></a>
-            </div>
-            <div class="card__description" id="card-description" hidden>
-              <p class="card__description-text"></p>
-            </div>
-          </article>
-        </li>
-      </template>
   </main>
   <footer class="site-footer page__footer">
     <p>Породи тварин</p>
