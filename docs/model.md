@@ -1,4 +1,4 @@
-# Словник полів моделі — «Породи тварин» (ЛР №4, оновлено в ЛР №8–10, варіант 3)
+# Словник полів моделі — «Породи тварин» (ЛР №4, оновлено в ЛР №8–15, варіант 3)
 
 Назви полів (атрибут `name`) — camelCase, надалі використовуються без змін у JavaScript, TypeScript та JSON.
 
@@ -6,20 +6,20 @@
 
 | name | Зміст | Тип даних | Елемент керування | Обмеження |
 |---|---|---|---|---|
-| `id` | Ідентифікатор (лише редагування) | number | `input type="hidden"` | — |
+| `id` | Ідентифікатор (призначає сервер) | string | `input type="hidden"` | — |
 | `title` | Назва породи | string | `input type="text"` | required, minlength=2, maxlength=60 |
 | `code` | Код породи | string | `input type="text"` | required, pattern=`[A-Z]{2}-[0-9]{3}`, maxlength=6 |
 | `category` | Категорія | enum: dogs, cats, rabbits, other | `select` (перший пункт порожній) | required |
 | `sizeGroup` | Розмірна група | enum: small, medium, large | `select` (перший пункт порожній) | required |
 | `weight` | Середня вага, кг | number | `input type="number"` | required, min=0.1, max=100, step=0.1 |
 | `addedAt` | Дата додавання | date (YYYY-MM-DD) | `input type="date"` | required, min=2024-01-01, max=2027-12-31 |
-| `image` | Зображення | file | `input type="file"` | accept=SVG, WebP, PNG; не обов'язкове |
+| `image` | Шлях до зображення | string | немає (з ЛР №15) | для нової породи — типове за категорією |
 | `description` | Опис | string | `textarea` | maxlength=500 |
 | `apartmentFriendly` | Підходить для квартири | boolean | `input type="checkbox"` | — |
 
-## Нові поля моделі (ЛР №8, масив `breeds` у `js/data.js`)
+## Нові поля моделі (ЛР №8, масив `breeds` у `src/data.ts`)
 
-Поля з таблиці вище використовуються в даних без змін (`id` — ціле число, `addedAt` — рядок `YYYY-MM-DD`, `image` — шлях до файлу зображення). Для динамічного рендеру додано:
+Поля з таблиці вище використовуються в даних без змін (`id` — рядок, `b1`…`b16` у початкових даних, `addedAt` — рядок `YYYY-MM-DD`, `image` — шлях до файлу зображення). Для динамічного рендеру додано:
 
 | name | Зміст | Тип даних | Де показується | Примітка |
 |---|---|---|---|---|
@@ -58,19 +58,30 @@
 | `comment` | Коментар | string | `textarea` | minlength=10, maxlength=500 |
 | `agree` | Згода з правилами | boolean | `input type="checkbox"` | required |
 
-## Стан фільтрів каталогу (ЛР №9)
+## Порада власника `Tip` (ЛР №13, колекція `tips`)
 
-Ключі об'єкта стану збігаються з атрибутами `name` полів форми `#catalog-filters` і з параметрами адресного рядка.
+| name | Зміст | Тип даних |
+|---|---|---|
+| `id` | Ідентифікатор | string |
+| `breedId` | Ідентифікатор породи | string |
+| `author` | Ім'я власника | string |
+| `experienceYears` | Досвід, років | number |
+| `text` | Текст поради | string |
+| `createdAt` | Дата | string (YYYY-MM-DD) |
 
-| Ключ / name | Поле форми | Допустимі значення | Початкове значення (`DEFAULT_STATE`) |
+## Стан каталогу `CatalogQuery` (ЛР №15)
+
+| Ключ | Параметр адреси / name | Допустимі значення | За замовчуванням |
 |---|---|---|---|
-| `query` | `input type="search"` | рядок до 60 символів | `''` |
-| `category` | перемикачі-чипи | `all`, `dogs`, `cats`, `rabbits`, `other` | `'all'` |
-| `sort` | `select` | `title-asc`, `weight-asc`, `weight-desc`, `lifespan-desc`, `date-desc` | `'title-asc'` |
+| `query` | `q` | рядок до 60 символів | `''` |
+| `category` | `category` | `all`, `dogs`, `cats`, `rabbits`, `other` | `'all'` |
+| `sizeGroup` | `sizeGroup` | `all`, `small`, `medium`, `large` | `'all'` |
+| `sort` | `sort` | `title-asc`, `weight-asc`, `weight-desc`, `lifespan-desc`, `lifespan-asc`, `date-desc` | `'title-asc'` |
+| `page` | `page` | ціле додатне число | `1` |
 
 ## Валідація (ЛР №10)
 
-Вбудовані обмеження записані в розмітці форм і працюють без JavaScript. Власні правила — чисті функції в `js/validators.js` (`(value, context) → повідомлення`), зібрані в об'єкти `BREED_RULES` і `FEEDBACK_RULES` за атрибутами `name`. Повідомлення для вбудованих помилок — у `js/messages.js`, межі беруться з атрибутів поля.
+Вбудовані обмеження записані в розмітці форм і працюють без JavaScript. Власні правила — чисті функції в `src/validators.ts` (`(value, context) → повідомлення`), зібрані в об'єкти `BREED_RULES` і `FEEDBACK_RULES` за атрибутами `name`. Повідомлення для вбудованих помилок — у `src/messages.ts`, межі беруться з атрибутів поля.
 
 ### Форма породи (`admin.html`, `admin-edit.html`)
 
@@ -86,7 +97,6 @@
 | `lifespanMax` | `number`, `required`, `min=5`, `max=25`, `step=1` | **залежність**: не менше за `lifespanMin` |
 | `price` | `number`, `required`, `min=100`, `max=500000`, `step=1` | — |
 | `addedAt` | `date`, `required`, `min=2024-01-01`, `max=2027-12-31` | не в майбутньому (дата сьогодні — `context.today`) |
-| `image` | `file`, `accept=.svg,.webp,.png,.jpg` | необов'язкове |
 | `imageAlt` | `maxlength=120` | якщо заповнено — 5–120 символів після `trim` |
 | `temperament` | `required`, `maxlength=200` | 10–200 символів після `trim` |
 | `description` | `textarea`, `maxlength=500` | якщо заповнено — 20–500 символів після `trim` |
