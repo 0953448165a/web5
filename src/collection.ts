@@ -3,7 +3,7 @@
 
 import { CATEGORIES, SIZE_GROUPS } from './types/breed.js';
 import type { Breed, Category, SizeGroup } from './types/breed.js';
-import type { CategoryFilter, FilterState, SortKey } from './types/filter-state.js';
+import type { CatalogQuery, SortKey } from './types/catalog-query.js';
 
 // ---------- Пошук ----------
 
@@ -19,12 +19,6 @@ export function filterByQuery(items: readonly Breed[], query: string): readonly 
     || normalize(item.temperament).includes(needle));
 }
 
-// ---------- Фільтр за категорією ----------
-
-export function filterByCategory(items: readonly Breed[], category: CategoryFilter): readonly Breed[] {
-  return category === 'all' ? items : items.filter((item) => item.category === category);
-}
-
 // ---------- Сортування ----------
 
 type Comparator = (a: Breed, b: Breed) => number;
@@ -37,17 +31,17 @@ const COMPARATORS = {
   'weight-asc': (a, b) => a.weight - b.weight,
   'weight-desc': (a, b) => b.weight - a.weight,
   'lifespan-desc': (a, b) => b.lifespan - a.lifespan,
+  'lifespan-asc': (a, b) => a.lifespan - b.lifespan,
   // Дати 'YYYY-MM-DD' порівнюються як рядки: абетковий порядок = хронологічний
   'date-desc': (a, b) => b.addedAt.localeCompare(a.addedAt),
 } satisfies Record<SortKey, Comparator>;
 
-export function sortBreeds(items: readonly Breed[], sort: SortKey): readonly Breed[] {
-  return items.toSorted(COMPARATORS[sort]);
-}
-
-// Категорія й сортування: пошук виконує сервіс даних
-export function refineItems(items: readonly Breed[], state: FilterState): readonly Breed[] {
-  return sortBreeds(filterByCategory(items, state.category), state.sort);
+// Відбір і сортування для імітації; справжній API робить це на сервері
+export function applyQuery(items: readonly Breed[], query: CatalogQuery): readonly Breed[] {
+  return filterByQuery(items, query.query)
+    .filter((item) => query.category === 'all' || item.category === query.category)
+    .filter((item) => query.sizeGroup === 'all' || item.sizeGroup === query.sizeGroup)
+    .toSorted(COMPARATORS[query.sort]);
 }
 
 // ---------- Статистика ----------
