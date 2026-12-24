@@ -7,7 +7,7 @@
   <meta name="description" content="Навчальна форма редагування породи.">
   <link rel="icon" href="images/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/main.css">
-  <script type="module" src="js/admin-edit-page.js"></script>
+  <script type="module" src="js/edit-page.js"></script>
 </head>
 <body class="page">
   <a class="skip-link" href="#main">Перейти до вмісту</a>
@@ -21,7 +21,7 @@
     </nav>
     <form class="search" action="index.html" method="get" role="search">
       <label class="form__label form__label--inline" for="site-search">Пошук породи</label>
-      <input class="form__field" id="site-search" name="query" type="search" maxlength="60" autocomplete="off">
+      <input class="form__field" id="site-search" name="q" type="search" maxlength="60" autocomplete="off">
       <button class="button" type="submit">Знайти</button>
     </form>
   </header>
@@ -35,7 +35,7 @@
     <h1 id="edit-title">Редагування породи</h1>
     <div class="details__not-found" id="edit-not-found" hidden>
       <p>Породу для редагування не знайдено: адреса неповна або порода була видалена.</p>
-      <p><a href="admin.html">Повернутися до адміністрування</a></p>
+      <p><a href="index.html">Повернутися до каталогу</a></p>
     </div>
     <p id="edit-intro" hidden>Поля, позначені <span class="form__required-mark">*</span>, обов’язкові. «Скасувати зміни» повертає дані породи.</p>
     <div class="error-summary" id="breed-edit-summary" tabindex="-1" hidden></div>
@@ -110,12 +110,6 @@
       <fieldset class="form__group">
         <legend class="form__legend">Опис і стан</legend>
         <div class="form__row">
-          <label class="form__label" for="breed-image">Зображення</label>
-          <input class="form__field" id="breed-image" name="image" type="file" accept=".svg,.webp,.png,.jpg,image/svg+xml,image/webp,image/png,image/jpeg" aria-describedby="breed-image-hint breed-image-error">
-          <p class="form__hint" id="breed-image-hint">Файл SVG, WebP, PNG або JPG. Поле не обов’язкове.</p>
-          <p class="form__error" id="breed-image-error"></p>
-        </div>
-        <div class="form__row">
           <label class="form__label" for="breed-imageAlt">Опис зображення (alt)</label>
           <input class="form__field" id="breed-imageAlt" name="imageAlt" type="text" maxlength="120" autocomplete="off" aria-describedby="breed-imageAlt-hint breed-imageAlt-error">
           <p class="form__hint" id="breed-imageAlt-hint">Що зображено на фото: 5–120 символів. Необов’язково.</p>
@@ -155,45 +149,21 @@
       <div class="form__actions">
         <button class="button" type="submit">Зберегти зміни</button>
         <button class="button" type="reset">Скасувати зміни</button>
+        <button class="button button--danger" id="breed-delete" type="button">Видалити породу</button>
         <a href="admin.html">Повернутися до адміністрування</a>
       </div>
     </form>
+    <dialog class="dialog" id="delete-dialog" aria-labelledby="delete-title">
+      <form method="dialog">
+        <h2 id="delete-title">Видалити породу «<span id="delete-name"></span>»?</h2>
+        <p>Разом із породою видаляються поради власників. Цю дію не можна скасувати.</p>
+        <p class="dialog__actions">
+          <button class="button button--ghost" value="cancel">Скасувати</button>
+          <button class="button button--danger" value="confirm">Видалити</button>
+        </p>
+      </form>
+    </dialog>
     <p class="form__status" id="breed-edit-status" role="status"></p>
-    <section class="preview" id="breed-preview" aria-labelledby="preview-title" hidden>
-      <h2 id="preview-title">Попередній перегляд змін</h2>
-      <ul class="catalog__list preview__list" id="breed-preview-list"></ul>
-      <h3>Об’єкт моделі (JSON)</h3>
-      <pre class="preview__json"><code id="breed-preview-json"></code></pre>
-    </section>
-    <template id="card-template">
-        <li class="catalog__item">
-          <article class="card">
-            <img class="card__image" src="images/dog.svg" alt="" width="400" height="300" loading="lazy">
-            <h3 class="card__title"></h3>
-            <p class="card__meta">
-              <span class="badge card__category"></span>
-              <span class="badge card__size"></span>
-            </p>
-            <p class="card__text"></p>
-            <ul class="card__facts">
-              <li class="card__price-item"><strong>Ціна:</strong> <data class="card__price" value="0"></data></li>
-              <li class="card__status"><strong>Середня вага:</strong> <data class="card__weight-value" value="0"></data></li>
-              <li class="card__status card__apartment"><strong>Для квартири:</strong> <span class="card__apartment-value"></span></li>
-              <li class="card__status card__hypoallergenic"><strong>Гіпоалергенна:</strong> <span class="card__hypoallergenic-value"></span></li>
-              <li class="card__status card__available"><strong>Молодняк:</strong> <span class="card__available-value"></span></li>
-              <li class="card__status card__added"><strong>Додано:</strong> <time class="card__date" datetime="2024-01-01"></time></li>
-            </ul>
-            <div class="card__actions">
-              <button class="button button--small button--ghost card__favorite" type="button" data-action="favorite" aria-pressed="false">У вибране</button>
-              <button class="button button--small button--ghost" type="button" data-action="toggle-description" aria-expanded="false" aria-controls="card-description">Показати опис</button>
-              <a class="card__more" href="details.html">Детальніше<span class="visually-hidden card__more-title"></span></a>
-            </div>
-            <div class="card__description" id="card-description" hidden>
-              <p class="card__description-text"></p>
-            </div>
-          </article>
-        </li>
-      </template>
   </main>
   <footer class="site-footer page__footer">
     <p>Породи тварин</p>
