@@ -2,6 +2,7 @@
 
 import { requireElement } from './dom.js';
 import { FEEDBACK_RULES, addDays, normalizeText } from './validators.js';
+import { showStatus } from './form-state.js';
 import { attachLiveValidation, clearFormErrors, renderErrorSummary, validateForm } from './form-validation.js';
 
 const form = requireElement('#review-form', HTMLFormElement);
@@ -30,7 +31,7 @@ form.addEventListener('submit', (event) => {
   const rawName = new FormData(form).get('name');
   const name = typeof rawName === 'string' ? normalizeText(rawName) : '';
   form.reset();
-  status.textContent = `Дякуємо${name === '' ? '' : `, ${name}`}! Запит на консультацію надіслано. Ми зв’яжемося з вами в обраний день.`;
+  showStatus(status, 'success', `Дякуємо${name === '' ? '' : `, ${name}`}! Запит на консультацію надіслано. Ми зв’яжемося з вами в обраний день.`);
 });
 
 form.addEventListener('reset', () => clearFormErrors(form, summary));
