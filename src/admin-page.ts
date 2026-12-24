@@ -1,14 +1,17 @@
 // Точка входу сторінки адміністрування: форма додавання породи.
 
 import type { Breed } from './types/breed.js';
+import { readDataSource } from './config.js';
 import { createService } from './create-service.js';
 import { requireElement } from './dom.js';
 import { formDataToItem } from './form-data.js';
 import { attachLiveValidation, clearFormErrors, renderErrorSummary, validateForm } from './form-validation.js';
+import { readMockOptions } from './mock-service.js';
 import { renderPreview } from './preview.js';
 import { BREED_DEPENDENCIES, BREED_RULES } from './validators.js';
 
-const service = createService(window.location.search);
+const pageUrl = new URL(window.location.href);
+const service = createService(readDataSource(pageUrl), readMockOptions(pageUrl.search));
 const form = requireElement('#breed-form', HTMLFormElement);
 const summary = requireElement('#breed-form-summary', HTMLElement);
 const status = requireElement('#breed-form-status', HTMLElement);
