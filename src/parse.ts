@@ -2,6 +2,7 @@
 
 import { CATEGORIES, SIZE_GROUPS } from './types/breed.js';
 import type { Breed, Category, ImageCredit, SizeGroup, StatRow } from './types/breed.js';
+import type { Page } from './types/catalog-query.js';
 import type { Tip } from './types/tip.js';
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
@@ -82,4 +83,34 @@ export function parseList<T>(json: string, isItem: (value: unknown) => value is 
 export function parseOne<T>(json: string, isItem: (value: unknown) => value is T): T | null {
   const data: unknown = JSON.parse(json);
   return isItem(data) ? data : null;
+}
+
+// Відповідь json-server на запит із _page: дані з метаданими
+interface PageResponse {
+  readonly first: number;
+  readonly prev: number | null;
+  readonly pages: number;
+  readonly items: number;
+  readonly data: readonly unknown[];
+}
+
+function isPageResponse(value: unknown): value is PageResponse {
+  return isRecord(value)
+    && isNumber(value.first)
+    && (value.prev === null || isNumber(value.prev))
+    && isNumber(value.pages)
+    && isNumber(value.items)
+    && Array.isArray(value.data);
+}
+
+// Номер сторінки у відповіді не передається: він на одиницю більший за prev
+export function parsePageResponse<T>(json: string, isItem: (value: unknown) => value is T): Page<T> | null {
+  const response: unknown = JSON.parse(json);
+  if (!isPageResponse(response)) return null;
+  return {
+    data: response.data.filter(isItem),
+    page: response.prev === null ? response.first : response.prev + 1,
+    pages: response.pages,
+    total: response.items,
+  };
 }
