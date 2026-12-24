@@ -1,28 +1,33 @@
 // Точка входу каталогу: створює сервіс, знаходить елементи, реєструє обробники.
 
 import { createCatalogClickHandler, markFavorites } from './actions.js';
+import { readCatalogQuery, writeCatalogQuery } from './catalog-query.js';
 import { loadCatalog } from './catalog.js';
 import type { CatalogView } from './catalog-view.js';
 import { readDataSource } from './config.js';
 import { createService } from './create-service.js';
 import { debounce } from './debounce.js';
 import { requireElement } from './dom.js';
-import { buildStateUrl, parseStateFromSearch, readFilterState, writeFilterState } from './filters.js';
-import { formatFavorites } from './format.js';
+import { fillFilterForm, readQueryFromForm } from './filter-form.js';
+import { buildPageUrl, formatFavorites } from './format.js';
 import { createLatestRequest } from './latest-request.js';
 import { readMockOptions } from './mock-service.js';
-import { DEFAULT_STATE } from './types/filter-state.js';
-import type { FilterState } from './types/filter-state.js';
+import { showNotice } from './notice.js';
+import { readLinkTarget } from './pagination-view.js';
+import { DEFAULT_QUERY } from './types/catalog-query.js';
+import type { CatalogQuery } from './types/catalog-query.js';
 
 const pageUrl = new URL(window.location.href);
 const service = createService(readDataSource(pageUrl), readMockOptions(pageUrl.search));
 const form = requireElement('#catalog-filters', HTMLFormElement);
 const queryField = requireElement('#filter-query', HTMLInputElement);
+const title = requireElement('#catalog-title', HTMLElement);
 const counter = requireElement('#favorites-count', HTMLElement);
 const view: CatalogView = {
   list: requireElement('#catalog-list', HTMLElement),
   status: requireElement('#catalog-status', HTMLElement),
   stats: requireElement('#catalog-stats', HTMLElement),
+  pagination: requireElement('#pagination', HTMLElement),
   empty: requireElement('#catalog-empty', HTMLElement),
   emptyText: requireElement('#catalog-empty-text', HTMLElement),
   error: requireElement('#catalog-error', HTMLElement),
@@ -35,36 +40,67 @@ const view: CatalogView = {
 const nextSignal = createLatestRequest();
 const favoriteIds = new Set<string>();
 
-async function update(state: FilterState): Promise<void> {
-  window.history.replaceState(null, '', buildStateUrl(state, window.location.href));
-  await loadCatalog(service, view, state, nextSignal());
+const buildHref = (query: CatalogQuery): string => (
+  buildPageUrl(`index.html?${writeCatalogQuery(query)}`, {}, window.location.href)
+);
+const readQuery = (): CatalogQuery => readCatalogQuery(new URLSearchParams(window.location.search));
+
+// Завантажує каталог за станом; адресу до цього вже оновлено
+async function load(query: CatalogQuery): Promise<void> {
+  const page = await loadCatalog(service, view, query, buildHref, nextSignal());
+  if (page === null) return;
   markFavorites(view.list, favoriteIds);
+  // Сервер зводить номер поза межами до останньої сторінки
+  if (page !== query.page) window.history.replaceState(null, '', buildHref({ ...query, page }));
 }
 
-const updateDebounced = debounce(() => void update(readFilterState(form)), 250);
+// Новий крок історії: кнопка «Назад» поверне попередній стан
+function navigate(query: CatalogQuery): Promise<void> {
+  window.history.pushState(null, '', buildHref(query));
+  return load(query);
+}
 
-// Усі події форми спливають — обробники на самій формі
+// Набір тексту не створює кроку історії на кожну літеру
+const search = debounce(() => {
+  const query = readQueryFromForm(form);
+  window.history.replaceState(null, '', buildHref(query));
+  void load(query);
+}, 250);
+
 form.addEventListener('input', (event) => {
-  if (event.target === queryField) updateDebounced();
+  if (event.target === queryField) search();
 });
 form.addEventListener('change', (event) => {
-  if (event.target !== queryField) void update(readFilterState(form));
+  if (event.target !== queryField) void navigate(readQueryFromForm(form));
 });
 form.addEventListener('submit', (event) => {
   event.preventDefault();
-  void update(readFilterState(form));
+  void navigate(readQueryFromForm(form));
 });
 // Подія reset настає ДО повернення полів до початкових значень,
-// тому завантажуємо з DEFAULT_STATE, а не зчитуємо форму
+// тому завантажуємо з DEFAULT_QUERY, а не зчитуємо форму
 form.addEventListener('reset', () => {
   queryField.focus();
-  void update(DEFAULT_STATE);
+  void navigate(DEFAULT_QUERY);
 });
 
-// Кнопка зникає під час нового завантаження — фокус переходить на заголовок
+view.pagination.addEventListener('click', (event) => {
+  const target = readLinkTarget(event);
+  if (target === null) return;
+  event.preventDefault();
+  // Клацнуте посилання зникне — фокус переходить на заголовок нового вмісту
+  void navigate(target).then(() => title.focus());
+});
+
+window.addEventListener('popstate', () => {
+  const query = readQuery();
+  fillFilterForm(form, query);
+  void load(query);
+});
+
 view.retryButton.addEventListener('click', () => {
-  requireElement('#catalog-title', HTMLElement).focus();
-  void update(readFilterState(form));
+  title.focus();
+  void load(readQuery());
 });
 
 view.list.addEventListener('click', createCatalogClickHandler((id, pressed) => {
@@ -73,6 +109,7 @@ view.list.addEventListener('click', createCatalogClickHandler((id, pressed) => {
   counter.textContent = formatFavorites(favoriteIds.size);
 }));
 
-const initialState = parseStateFromSearch(pageUrl.search);
-writeFilterState(form, initialState);
-void update(initialState);
+showNotice(requireElement('#notice', HTMLElement));
+const initialQuery = readQuery();
+fillFilterForm(form, initialQuery);
+void load(initialQuery);

@@ -28,6 +28,24 @@
     }
   }
 
+  .button:disabled {
+    opacity: 0.55;
+    cursor: progress;
+  }
+
+  // Незворотна дія
+  .button--danger {
+    background-color: transparent;
+    border-color: var(--color-error);
+    color: var(--color-error);
+
+    &:hover {
+      background-color: var(--color-error);
+      border-color: var(--color-error);
+      color: var(--color-surface);
+    }
+  }
+
   // Компактна кнопка для дій у картці
   .button--small {
     padding-block: 0.35em;

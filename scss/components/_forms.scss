@@ -233,27 +233,18 @@
     border-radius: var(--radius-s);
     font-weight: 600;
 
-    &::before {
+    &[data-tone='success']::before {
       content: '\2713\00a0';
     }
-  }
 
-  // ---- Попередній перегляд нової породи ----
-  .preview {
-    max-inline-size: 60rem;
-    margin-block-end: var(--space-l);
-  }
+    &[data-tone='error'] {
+      background-color: var(--color-surface);
+      border-inline-start-color: var(--color-error);
 
-  .preview__json {
-    max-block-size: 24rem;
-    padding: var(--space-m);
-    overflow: auto;
-    background-color: var(--color-surface-alt);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-s);
-    font-family: var(--font-mono);
-    font-size: 0.875rem;
-    white-space: pre;
+      &::before {
+        content: '\26A0\00a0';
+      }
+    }
   }
 
   // ---- Підказки (aria-describedby) ----
