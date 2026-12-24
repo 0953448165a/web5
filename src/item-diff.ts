@@ -18,6 +18,19 @@ function copyField<K extends keyof NewBreed>(patch: BreedPatch, source: NewBreed
 // Вкладені об'єкти порівнюються за вмістом, а не за посиланням
 const isSameValue = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 
+// Поля, яких немає у формі, беруться з вихідної породи. Середня тривалість
+// життя — похідне поле: вона змінюється лише разом із межами.
+export function mergeEdited(original: Breed, edited: NewBreed): NewBreed {
+  const sameRange = original.lifespanMin === edited.lifespanMin && original.lifespanMax === edited.lifespanMax;
+  return {
+    ...edited,
+    image: original.image,
+    imageCredit: original.imageCredit,
+    stats: original.stats,
+    lifespan: sameRange ? original.lifespan : edited.lifespan,
+  };
+}
+
 export function diffItem(original: Breed, edited: NewBreed): BreedPatch {
   const patch: BreedPatch = {};
   for (const key of EDITABLE_FIELDS) {

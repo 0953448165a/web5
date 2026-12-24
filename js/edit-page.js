@@ -7,7 +7,7 @@ import { formDataToItem } from './form-data.js';
 import { fillItemForm, setPending, showStatus } from './form-state.js';
 import { attachLiveValidation, clearFormErrors, renderErrorSummary, validateForm } from './form-validation.js';
 import { buildPageTitle, buildPageUrl, parseIdParam } from './format.js';
-import { diffItem, isEmptyPatch } from './item-diff.js';
+import { diffItem, isEmptyPatch, mergeEdited } from './item-diff.js';
 import { describeError } from './load-state.js';
 import { readMockOptions } from './mock-service.js';
 import { READ_RETRY, retry } from './retry.js';
@@ -90,9 +90,8 @@ function startEditing(loaded, items) {
         }
         clearFormErrors(form, summary);
         const edited = formDataToItem(new FormData(form));
-        // Полів, яких немає у формі, стосується лише вихідна порода
         if (edited !== null)
-            save({ ...edited, image: item.image, imageCredit: item.imageCredit, stats: item.stats });
+            save(mergeEdited(item, edited));
     });
     // «Скасувати зміни» повертає дані породи, а не порожні поля
     form.addEventListener('reset', (event) => {
