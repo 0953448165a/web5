@@ -28,7 +28,7 @@
   </header>
   <main class="page__main" id="main">
     <h1>Каталог порід</h1>
-    <p>Картки каталогу формуються з масиву даних засобами JavaScript; сторінка деталей показує будь-яку породу за параметром <code>id</code> в адресі.</p>
+    <p>Оберіть породу за розміром, вагою та характером. Поради власників — на сторінці породи.</p>
     <section aria-labelledby="catalog-title">
       <h2 id="catalog-title">Породи</h2>
       <form class="filters" id="catalog-filters" action="index.html" method="get" aria-label="Фільтри каталогу">
@@ -67,7 +67,7 @@
           <button class="button" type="reset">Скинути</button>
         </div>
       </form>
-      <p class="catalog__status" id="catalog-status" aria-live="polite"></p>
+      <p class="catalog__status" id="catalog-status" role="status"></p>
       <section class="stats" aria-labelledby="stats-title">
         <h3 class="stats__title" id="stats-title">Статистика відібраних порід</h3>
         <dl class="stats__list" id="catalog-stats"></dl>
