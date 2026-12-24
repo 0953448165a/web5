@@ -21,20 +21,21 @@
     </nav>
     <form class="search" action="index.html" method="get" role="search">
       <label class="form__label form__label--inline" for="site-search">Пошук породи</label>
-      <input class="form__field" id="site-search" name="query" type="search" maxlength="60" autocomplete="off">
+      <input class="form__field" id="site-search" name="q" type="search" maxlength="60" autocomplete="off">
       <button class="button" type="submit">Знайти</button>
     </form>
     <p class="favorites" id="favorites-count" aria-live="polite">У вибраному 0 порід</p>
   </header>
   <main class="page__main" id="main">
     <h1>Каталог порід</h1>
+    <p class="notice" id="notice" role="status"></p>
     <p>Оберіть породу за розміром, вагою та характером. Поради власників — на сторінці породи.</p>
     <section aria-labelledby="catalog-title">
       <h2 id="catalog-title" tabindex="-1">Породи</h2>
       <form class="filters" id="catalog-filters" action="index.html" method="get" aria-label="Фільтри каталогу">
         <div class="filters__row filters__search">
           <label class="form__label form__label--inline" for="filter-query">Пошук</label>
-          <input class="form__field" id="filter-query" name="query" type="search" maxlength="60" autocomplete="off" placeholder="назва або характер" aria-describedby="filter-query-hint">
+          <input class="form__field" id="filter-query" name="q" type="search" maxlength="60" autocomplete="off" placeholder="назва або характер" aria-describedby="filter-query-hint">
           <span class="visually-hidden" id="filter-query-hint">Пошук за назвою породи та описом характеру; каталог оновлюється під час введення.</span>
         </div>
         <fieldset class="filters__group">
@@ -53,12 +54,22 @@
           </div>
         </fieldset>
         <div class="filters__row">
+          <label class="form__label form__label--inline" for="filter-size">Розмірна група</label>
+          <select class="form__field" id="filter-size" name="sizeGroup">
+            <option value="all" selected>Усі</option>
+            <option value="small">Мала</option>
+            <option value="medium">Середня</option>
+            <option value="large">Велика</option>
+          </select>
+        </div>
+        <div class="filters__row">
           <label class="form__label form__label--inline" for="filter-sort">Сортування</label>
           <select class="form__field" id="filter-sort" name="sort">
             <option value="title-asc" selected>За назвою (А–Я)</option>
             <option value="weight-asc">Вага: від легших</option>
             <option value="weight-desc">Вага: від важчих</option>
             <option value="lifespan-desc">Тривалість життя: від довшої</option>
+            <option value="lifespan-asc">Тривалість життя: від коротшої</option>
             <option value="date-desc">Спочатку нові</option>
           </select>
         </div>
@@ -80,6 +91,7 @@
         <button class="button" id="catalog-retry" type="button">Спробувати ще раз</button>
       </div>
       <ul class="catalog__list" id="catalog-list"></ul>
+      <nav class="pagination" id="pagination" aria-label="Сторінки каталогу" hidden></nav>
       <template id="skeleton-template">
         <li class="catalog__item" aria-hidden="true">
           <div class="card skeleton">
@@ -93,7 +105,7 @@
         </li>
       </template>
       <section class="stats" aria-labelledby="stats-title">
-        <h3 class="stats__title" id="stats-title">Статистика відібраних порід</h3>
+        <h3 class="stats__title" id="stats-title">Статистика порід на сторінці</h3>
         <dl class="stats__list" id="catalog-stats"></dl>
       </section>
       <template id="card-template">
