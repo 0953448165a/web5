@@ -3,7 +3,7 @@
 // Дані виводяться лише через textContent, атрибути й властивості.
 import { cloneTemplate, requireElement } from './dom.js';
 import { createHighlightedText } from './highlight.js';
-import { CATEGORY_LABELS, SIZE_LABELS, buildDetailsUrl, formatDate, formatPrice, formatWeight, formatYesNo } from './format.js';
+import { CATEGORY_LABELS, SIZE_LABELS, buildPageUrl, formatDate, formatPrice, formatWeight, formatYesNo } from './format.js';
 export function createCard(item, template, baseUrl, query = '') {
     const root = cloneTemplate(template, 'li', HTMLLIElement);
     const find = (selector, type) => requireElement(selector, type, root);
@@ -44,7 +44,7 @@ export function createCard(item, template, baseUrl, query = '') {
     description.id = `description-${item.id}`;
     setText('.card__description-text', item.description === '' ? 'Опис не заповнено.' : item.description);
     find('[data-action="toggle-description"]', HTMLButtonElement).setAttribute('aria-controls', description.id);
-    find('.card__more', HTMLAnchorElement).href = buildDetailsUrl(item.id, baseUrl);
+    find('.card__more', HTMLAnchorElement).href = buildPageUrl('details.html', { id: item.id }, baseUrl);
     setText('.card__more-title', ` про породу ${item.title}`);
     return root;
 }

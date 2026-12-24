@@ -69,4 +69,24 @@ export function parseOne(json, isItem) {
     const data = JSON.parse(json);
     return isItem(data) ? data : null;
 }
+function isPageResponse(value) {
+    return isRecord(value)
+        && isNumber(value.first)
+        && (value.prev === null || isNumber(value.prev))
+        && isNumber(value.pages)
+        && isNumber(value.items)
+        && Array.isArray(value.data);
+}
+// Номер сторінки у відповіді не передається: він на одиницю більший за prev
+export function parsePageResponse(json, isItem) {
+    const response = JSON.parse(json);
+    if (!isPageResponse(response))
+        return null;
+    return {
+        data: response.data.filter(isItem),
+        page: response.prev === null ? response.first : response.prev + 1,
+        pages: response.pages,
+        total: response.items,
+    };
+}
 //# sourceMappingURL=parse.js.map

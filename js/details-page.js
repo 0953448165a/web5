@@ -9,9 +9,11 @@ import { NotFoundError } from './errors.js';
 import { parseIdParam } from './format.js';
 import { describeError } from './load-state.js';
 import { readMockOptions } from './mock-service.js';
+import { showNotice } from './notice.js';
 import { READ_RETRY, retry } from './retry.js';
 const pageUrl = new URL(window.location.href);
 const service = createService(readDataSource(pageUrl), readMockOptions(pageUrl.search));
+const notice = requireElement('#notice', HTMLElement);
 const view = {
     root: requireElement('#details-root', HTMLElement),
     status: requireElement('#details-status', HTMLElement),
@@ -33,6 +35,7 @@ async function loadPage(id) {
     try {
         const data = await retry(() => loadDetails(service, id, AbortSignal.timeout(REQUEST_TIMEOUT_MS)), READ_RETRY);
         renderDetailsState(view, { status: 'success', data });
+        showNotice(notice);
         console.info(`Сторінку деталей завантажено за ${Math.round(performance.now() - startedAt)} мс`);
     }
     catch (error) {

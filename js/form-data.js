@@ -1,5 +1,4 @@
-// Перетворення даних форми на об'єкт моделі та заповнення форми даними.
-import { isFormField } from './dom.js';
+// Перетворення даних форми на об'єкт моделі.
 import { isCategory, isSizeGroup } from './parse.js';
 import { normalizeText } from './validators.js';
 const DEFAULT_IMAGES = {
@@ -50,18 +49,5 @@ export function formDataToItem(formData) {
         available: formData.has('available'),
         stats: [],
     };
-}
-// Заповнення форми властивостями (не атрибутами) за полями моделі
-export function fillItemForm(form, item) {
-    const values = new Map(Object.entries(item));
-    for (const field of form.elements) {
-        if (!isFormField(field) || field.type === 'file' || !values.has(field.name))
-            continue;
-        const value = values.get(field.name);
-        if (field instanceof HTMLInputElement && field.type === 'checkbox')
-            field.checked = value === true;
-        else
-            field.value = String(value);
-    }
 }
 //# sourceMappingURL=form-data.js.map
