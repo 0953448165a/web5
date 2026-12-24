@@ -1,75 +1,94 @@
 // Точка входу сторінки редагування: форма заповнюється даними породи
-// за параметром id з адресного рядка (замість статичних value з ЛР №4).
-
-import { breeds } from './data.js';
+// з сервісу за параметром id з адресного рядка.
+import { createService } from './create-service.js';
 import { requireElement } from './dom.js';
+import { NotFoundError } from './errors.js';
+import { fillItemForm, formDataToItem } from './form-data.js';
+import { attachLiveValidation, clearFormErrors, renderErrorSummary, validateForm } from './form-validation.js';
 import { buildPageTitle, parseIdParam } from './format.js';
+import { renderPreview } from './preview.js';
 import { BREED_DEPENDENCIES, BREED_RULES } from './validators.js';
-import { attachLiveValidation, clearFormErrors, handleSummaryClick, renderErrorSummary, validateForm } from './form-validation.js';
-import { fillForm, formDataToItem } from './form-data.js';
-import { renderPreview, toPreviewItem } from './preview.js';
-
-const form = requireElement('#breed-edit-form');
-const summary = requireElement('#breed-edit-summary');
-const status = requireElement('#breed-edit-status');
-const heading = requireElement('#edit-title');
-const intro = requireElement('#edit-intro');
-const notFound = requireElement('#edit-not-found');
-const breadcrumb = requireElement('#breadcrumb-current');
-const currentImage = requireElement('#breed-current-image');
-const preview = requireElement('#breed-preview');
-const previewList = requireElement('#breed-preview-list');
-const previewJson = requireElement('#breed-preview-json');
-const template = requireElement('#card-template');
-
-const id = parseIdParam(window.location.search);
-const item = id === null ? undefined : breeds.find((breed) => breed.id === id);
-
-if (item === undefined) {
-  form.hidden = true;
-  intro.hidden = true;
-  notFound.hidden = false;
-  heading.textContent = 'Породу не знайдено';
-  breadcrumb.textContent = 'Породу не знайдено';
-  document.title = buildPageTitle('Породу не знайдено');
-} else {
-  form.noValidate = true;
-  heading.textContent = `Редагування: ${item.title}`;
-  breadcrumb.textContent = `Редагування: ${item.title}`;
-  document.title = buildPageTitle(`Редагування: ${item.title}`);
-  currentImage.src = item.image;
-  currentImage.alt = `Поточне зображення: ${item.imageAlt}`;
-  fillForm(form, item);
-
-  // Порода, що редагується, не вважається дублікатом сама себе
-  const today = new Date().toLocaleDateString('sv-SE');
-  const getContext = () => ({ items: breeds, currentId: item.id, today });
-
-  attachLiveValidation(form, { rules: BREED_RULES, getContext, dependencies: BREED_DEPENDENCIES });
-  summary.addEventListener('click', handleSummaryClick);
-
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const errors = validateForm(form, BREED_RULES, getContext());
-    if (errors.length > 0) {
-      status.textContent = '';
-      renderErrorSummary(summary, errors);
-      return;
-    }
-    clearFormErrors(form, summary);
-    const formData = new FormData(form);
-    const updated = { ...formDataToItem(formData, { id: item.id }), image: item.image, imageCredit: item.imageCredit, stats: item.stats };
-    const previewItem = formData.get('image')?.size > 0 ? toPreviewItem(updated, formData.get('image')) : { ...updated, imageAlt: updated.imageAlt ?? '', description: updated.description ?? '' };
-    renderPreview({ preview, list: previewList, json: previewJson, template }, previewItem, updated, window.location.href);
-    status.textContent = `Зміни породи «${updated.title}» перевірено. Попередній перегляд — нижче.`;
-  });
-
-  // «Скасувати зміни» повертає дані породи, а не порожні поля з атрибутів
-  form.addEventListener('reset', (event) => {
-    event.preventDefault();
-    fillForm(form, item);
-    clearFormErrors(form, summary);
-    status.textContent = '';
-    preview.hidden = true;
-  });
+const service = createService(window.location.search);
+const form = requireElement('#breed-edit-form', HTMLFormElement);
+const summary = requireElement('#breed-edit-summary', HTMLElement);
+const status = requireElement('#breed-edit-status', HTMLElement);
+const heading = requireElement('#edit-title', HTMLElement);
+const intro = requireElement('#edit-intro', HTMLElement);
+const notFound = requireElement('#edit-not-found', HTMLElement);
+const breadcrumb = requireElement('#breadcrumb-current', HTMLElement);
+const currentImage = requireElement('#breed-current-image', HTMLImageElement);
+const view = {
+    preview: requireElement('#breed-preview', HTMLElement),
+    list: requireElement('#breed-preview-list', HTMLElement),
+    json: requireElement('#breed-preview-json', HTMLElement),
+    template: requireElement('#card-template', HTMLTemplateElement),
+};
+function setTitle(title) {
+    heading.textContent = title;
+    breadcrumb.textContent = title;
+    document.title = buildPageTitle(title);
 }
+function showNotFound() {
+    setTitle('Породу не знайдено');
+    status.textContent = '';
+    notFound.hidden = false;
+}
+function showForm(item, items) {
+    setTitle(`Редагування: ${item.title}`);
+    currentImage.src = item.image;
+    currentImage.alt = `Поточне зображення: ${item.imageAlt}`;
+    fillItemForm(form, item);
+    form.noValidate = true;
+    form.hidden = false;
+    intro.hidden = false;
+    status.textContent = '';
+    const today = new Date().toLocaleDateString('sv-SE');
+    const getContext = () => ({ items, currentId: item.id, today });
+    attachLiveValidation(form, { rules: BREED_RULES, getContext, dependencies: BREED_DEPENDENCIES });
+    form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        status.textContent = '';
+        const errors = validateForm(form, BREED_RULES, getContext());
+        if (errors.length > 0) {
+            renderErrorSummary(summary, errors);
+            return;
+        }
+        clearFormErrors(form, summary);
+        const formData = new FormData(form);
+        const edited = formDataToItem(formData);
+        if (edited === null)
+            return;
+        // Поля, яких немає у формі, беруться з вихідної породи
+        const updated = { ...edited, image: item.image, imageCredit: item.imageCredit, stats: item.stats };
+        renderPreview(view, updated, formData.get('image'), window.location.href);
+        status.textContent = `Зміни породи «${updated.title}» перевірено. Попередній перегляд — нижче.`;
+    });
+    // «Скасувати зміни» повертає дані породи, а не порожні поля
+    form.addEventListener('reset', (event) => {
+        event.preventDefault();
+        fillItemForm(form, item);
+        clearFormErrors(form, summary);
+        status.textContent = '';
+        view.preview.hidden = true;
+    });
+}
+async function loadPage(id) {
+    status.textContent = 'Завантаження…';
+    try {
+        const [item, items] = await Promise.all([service.getBreed(id), service.getBreeds()]);
+        showForm(item, items);
+    }
+    catch (error) {
+        if (error instanceof NotFoundError)
+            showNotFound();
+        else
+            status.textContent = 'Не вдалося завантажити породу. Спробуйте оновити сторінку.';
+        console.error(error);
+    }
+}
+const id = parseIdParam(window.location.search);
+if (id === null)
+    showNotFound();
+else
+    void loadPage(id);
+//# sourceMappingURL=admin-edit-page.js.map

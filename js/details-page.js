@@ -1,28 +1,60 @@
-// Точка входу сторінки деталей: знаходить елементи, визначає позицію
-// за параметром id і викликає функції рендеру.
-
-import { breeds } from './data.js';
+// Точка входу сторінки деталей: створює сервіс, знаходить елементи,
+// завантажує породу за параметром id.
+import { createService } from './create-service.js';
+import { loadDetails } from './details-loader.js';
+import { renderDetails, renderFailure, renderNotFound } from './details.js';
 import { requireElement } from './dom.js';
+import { NotFoundError } from './errors.js';
 import { buildPageTitle, parseIdParam } from './format.js';
-import { renderDetails, renderNotFound } from './details.js';
-
-const root = requireElement('#details-root');
-const template = requireElement('#details-template');
-const breadcrumb = requireElement('#breadcrumb-current');
-const consult = requireElement('#consult');
-const codeField = requireElement('#breed-code-field');
-
-const id = parseIdParam(window.location.search);
-const item = id === null ? undefined : breeds.find((breed) => breed.id === id);
-
-if (item === undefined) {
-  renderNotFound(root, new URL('index.html', window.location.href).href);
-  document.title = buildPageTitle('Позицію не знайдено');
-  breadcrumb.textContent = 'Позицію не знайдено';
-  consult.hidden = true;
-} else {
-  renderDetails(root, item, template);
-  document.title = buildPageTitle(item.title);
-  breadcrumb.textContent = item.title;
-  codeField.value = item.code;
+import { REQUEST_TIMEOUT_MS } from './catalog.js';
+const service = createService(window.location.search);
+const root = requireElement('#details-root', HTMLElement);
+const status = requireElement('#details-status', HTMLElement);
+const breadcrumb = requireElement('#breadcrumb-current', HTMLElement);
+const consult = requireElement('#consult', HTMLElement);
+const codeField = requireElement('#breed-code-field', HTMLInputElement);
+const templates = {
+    details: requireElement('#details-template', HTMLTemplateElement),
+    card: requireElement('#card-template', HTMLTemplateElement),
+};
+function setPageTitle(title) {
+    document.title = buildPageTitle(title);
+    breadcrumb.textContent = title;
 }
+function showNotFound() {
+    renderNotFound(root);
+    setPageTitle('Позицію не знайдено');
+}
+async function loadPage(id) {
+    root.setAttribute('aria-busy', 'true');
+    status.textContent = 'Завантаження…';
+    const startedAt = performance.now();
+    try {
+        const data = await loadDetails(service, id, AbortSignal.timeout(REQUEST_TIMEOUT_MS));
+        renderDetails(root, data, templates);
+        setPageTitle(data.item.title);
+        codeField.value = data.item.code;
+        consult.hidden = false;
+        console.info(`Сторінку деталей завантажено за ${Math.round(performance.now() - startedAt)} мс`);
+    }
+    catch (error) {
+        if (error instanceof NotFoundError) {
+            showNotFound();
+        }
+        else {
+            renderFailure(root);
+            setPageTitle('Збій завантаження');
+        }
+        console.error(error);
+    }
+    finally {
+        root.removeAttribute('aria-busy');
+        status.textContent = '';
+    }
+}
+const id = parseIdParam(window.location.search);
+if (id === null)
+    showNotFound();
+else
+    void loadPage(id);
+//# sourceMappingURL=details-page.js.map

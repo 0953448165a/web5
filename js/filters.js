@@ -1,60 +1,45 @@
-// Стан фільтрів каталогу. Ключі об'єкта стану = атрибути name полів форми
-// = параметри адресного рядка.
-
-import { ALL_CATEGORIES, CATEGORY_KEYS, SORT_KEYS } from './collection.js';
-
-// Збігається з початковими значеннями полів у розмітці index.html
-export const DEFAULT_STATE = Object.freeze({ query: '', category: ALL_CATEGORIES, sort: 'title-asc' });
-
+// Читання стану фільтрів з форми та адреси; запис у форму й адресу.
+import { requireElement } from './dom.js';
+import { isCategory } from './parse.js';
+import { DEFAULT_STATE, SORT_KEYS } from './types/filter-state.js';
 const QUERY_MAX_LENGTH = 60;
-const CATEGORY_VALUES = [ALL_CATEGORIES, ...CATEGORY_KEYS];
-
-// Чиста функція: будь-яке значення → допустимий стан
-export function sanitizeState(raw) {
-  const query = typeof raw.query === 'string' ? raw.query.slice(0, QUERY_MAX_LENGTH) : DEFAULT_STATE.query;
-  const category = CATEGORY_VALUES.includes(raw.category) ? raw.category : DEFAULT_STATE.category;
-  const sort = SORT_KEYS.includes(raw.sort) ? raw.sort : DEFAULT_STATE.sort;
-  return { query, category, sort };
+const isCategoryFilter = (value) => value === 'all' || isCategory(value);
+const isSortKey = (value) => SORT_KEYS.some((key) => key === value);
+// Значення форми й адреси — дані від користувача: некоректні → за замовчуванням
+function toFilterState(get) {
+    const query = get('query');
+    const category = get('category');
+    const sort = get('sort');
+    return {
+        query: typeof query === 'string' ? query.slice(0, QUERY_MAX_LENGTH) : DEFAULT_STATE.query,
+        category: isCategoryFilter(category) ? category : DEFAULT_STATE.category,
+        sort: isSortKey(sort) ? sort : DEFAULT_STATE.sort,
+    };
 }
-
 export function readFilterState(form) {
-  const data = new FormData(form);
-  return sanitizeState({
-    query: String(data.get('query') ?? DEFAULT_STATE.query),
-    category: String(data.get('category') ?? DEFAULT_STATE.category),
-    sort: String(data.get('sort') ?? DEFAULT_STATE.sort),
-  });
+    const data = new FormData(form);
+    return toFilterState((name) => data.get(name));
 }
-
-// ---------- Синхронізація з адресним рядком (додаткове завдання) ----------
-
-// Значення з адреси — дані від користувача, тому проходять sanitizeState
 export function parseStateFromSearch(search) {
-  const params = new URLSearchParams(search);
-  return sanitizeState({
-    query: params.get('query') ?? undefined,
-    category: params.get('category') ?? undefined,
-    sort: params.get('sort') ?? undefined,
-  });
+    const params = new URLSearchParams(search);
+    return toFilterState((name) => params.get(name));
 }
-
-// У адресу пишемо лише значення, що відрізняються від початкових
-export function stateToSearch(state) {
-  const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(state)) {
-    if (value !== DEFAULT_STATE[key]) {
-      params.set(key, value);
+// Записує в копію адреси лише значення, відмінні від початкових;
+// інші параметри (delay, failureRate) лишаються без змін
+export function buildStateUrl(state, currentUrl) {
+    const url = new URL(currentUrl);
+    for (const key of ['query', 'category', 'sort']) {
+        if (state[key] === DEFAULT_STATE[key])
+            url.searchParams.delete(key);
+        else
+            url.searchParams.set(key, state[key]);
     }
-  }
-  const search = params.toString();
-  return search === '' ? '' : `?${search}`;
+    return url;
 }
-
 // Відновлення значень полів форми зі стану (під час завантаження сторінки)
 export function writeFilterState(form, state) {
-  form.elements.query.value = state.query;
-  form.elements.sort.value = state.sort;
-  for (const radio of form.elements.category) {
-    radio.checked = radio.value === state.category;
-  }
+    requireElement('[name="query"]', HTMLInputElement, form).value = state.query;
+    requireElement('[name="sort"]', HTMLSelectElement, form).value = state.sort;
+    requireElement(`[name="category"][value="${state.category}"]`, HTMLInputElement, form).checked = true;
 }
+//# sourceMappingURL=filters.js.map

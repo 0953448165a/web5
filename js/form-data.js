@@ -1,61 +1,67 @@
 // Перетворення даних форми на об'єкт моделі та заповнення форми даними.
-
+import { isFormField } from './dom.js';
+import { isCategory, isSizeGroup } from './parse.js';
 import { normalizeText } from './validators.js';
-
-// Порожній рядок необов'язкового поля → null, а не 0
-function toNumberOrNull(value) {
-  const text = String(value ?? '').trim();
-  return text === '' ? null : Number(text);
+const DEFAULT_IMAGES = {
+    dogs: 'images/dog.svg', cats: 'images/cat.svg', rabbits: 'images/rabbit.svg', other: 'images/logo.svg',
+};
+function readText(formData, name) {
+    const value = formData.get(name);
+    return typeof value === 'string' ? normalizeText(value) : '';
 }
-
-function toTextOrNull(value) {
-  const text = normalizeText(value);
-  return text === '' ? null : text;
+// Порожній або нечисловий рядок → null, а не 0
+function readNumber(formData, name) {
+    const text = readText(formData, name);
+    const value = Number(text);
+    return text === '' || !Number.isFinite(value) ? null : value;
 }
-
-// Чиста функція: FormData → об'єкт за словником моделі (docs/model.md).
-// id передається параметром (у ЛР №15 його призначатиме сервер).
-export function formDataToItem(formData, { id }) {
-  const lifespanMin = toNumberOrNull(formData.get('lifespanMin'));
-  const lifespanMax = toNumberOrNull(formData.get('lifespanMax'));
-  const file = formData.get('image');
-  return {
-    id,
-    title: normalizeText(formData.get('title')),
-    code: normalizeText(formData.get('code')).toUpperCase(),
-    category: String(formData.get('category') ?? ''),
-    sizeGroup: String(formData.get('sizeGroup') ?? ''),
-    weight: toNumberOrNull(formData.get('weight')),
-    lifespanMin,
-    lifespanMax,
-    lifespan: lifespanMin === null || lifespanMax === null ? null : Math.round((lifespanMin + lifespanMax) / 2),
-    price: toNumberOrNull(formData.get('price')),
-    addedAt: String(formData.get('addedAt') ?? ''),
-    image: file && typeof file === 'object' && file.name ? `images/${file.name}` : null,
-    imageAlt: toTextOrNull(formData.get('imageAlt')),
-    temperament: normalizeText(formData.get('temperament')),
-    description: toTextOrNull(formData.get('description')),
-    // Невідмічений прапорець у FormData відсутній
-    apartmentFriendly: formData.has('apartmentFriendly'),
-    hypoallergenic: formData.has('hypoallergenic'),
-    available: formData.has('available'),
-  };
+// Чиста функція: FormData → об'єкт моделі без id. Межа програми:
+// null означає, що дані не відповідають моделі (форму не перевірено).
+export function formDataToItem(formData) {
+    const category = readText(formData, 'category');
+    const sizeGroup = readText(formData, 'sizeGroup');
+    const weight = readNumber(formData, 'weight');
+    const lifespanMin = readNumber(formData, 'lifespanMin');
+    const lifespanMax = readNumber(formData, 'lifespanMax');
+    const price = readNumber(formData, 'price');
+    if (!isCategory(category) || !isSizeGroup(sizeGroup)
+        || weight === null || lifespanMin === null || lifespanMax === null || price === null) {
+        return null;
+    }
+    return {
+        title: readText(formData, 'title'),
+        code: readText(formData, 'code').toUpperCase(),
+        category,
+        sizeGroup,
+        weight,
+        lifespan: Math.round((lifespanMin + lifespanMax) / 2),
+        lifespanMin,
+        lifespanMax,
+        price,
+        addedAt: readText(formData, 'addedAt'),
+        image: DEFAULT_IMAGES[category],
+        imageAlt: readText(formData, 'imageAlt'),
+        imageCredit: null,
+        temperament: readText(formData, 'temperament'),
+        description: readText(formData, 'description'),
+        // Невідмічений прапорець у FormData відсутній
+        apartmentFriendly: formData.has('apartmentFriendly'),
+        hypoallergenic: formData.has('hypoallergenic'),
+        available: formData.has('available'),
+        stats: [],
+    };
 }
-
 // Заповнення форми властивостями (не атрибутами) за полями моделі
-export function fillForm(form, item) {
-  for (const element of form.elements) {
-    const { name } = element;
-    if (name === '' || !(name in item) || element.type === 'file') {
-      continue;
+export function fillItemForm(form, item) {
+    const values = new Map(Object.entries(item));
+    for (const field of form.elements) {
+        if (!isFormField(field) || field.type === 'file' || !values.has(field.name))
+            continue;
+        const value = values.get(field.name);
+        if (field instanceof HTMLInputElement && field.type === 'checkbox')
+            field.checked = value === true;
+        else
+            field.value = String(value);
     }
-    const value = item[name];
-    if (element.type === 'checkbox') {
-      element.checked = Boolean(value);
-    } else if (element.type === 'radio') {
-      form.elements[name].value = String(value);
-    } else {
-      element.value = value === null || value === undefined ? '' : String(value);
-    }
-  }
 }
+//# sourceMappingURL=form-data.js.map
