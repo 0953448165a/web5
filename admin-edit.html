@@ -37,9 +37,9 @@
       <p>Породу для редагування не знайдено: адреса неповна або порода була видалена.</p>
       <p><a href="admin.html">Повернутися до адміністрування</a></p>
     </div>
-    <p id="edit-intro">Поля, позначені <span class="form__required-mark">*</span>, обов’язкові. «Скасувати зміни» повертає дані породи.</p>
+    <p id="edit-intro" hidden>Поля, позначені <span class="form__required-mark">*</span>, обов’язкові. «Скасувати зміни» повертає дані породи.</p>
     <div class="error-summary" id="breed-edit-summary" tabindex="-1" hidden></div>
-    <form class="form" id="breed-edit-form" action="admin.html" method="get" aria-labelledby="edit-title">
+    <form class="form" id="breed-edit-form" action="admin.html" method="get" aria-labelledby="edit-title" hidden>
       <input type="hidden" name="id" id="breed-id" value="">
       <fieldset class="form__group">
         <legend class="form__legend">Основні дані</legend>
@@ -158,7 +158,7 @@
         <a href="admin.html">Повернутися до адміністрування</a>
       </div>
     </form>
-    <p class="form__status" id="breed-edit-status" aria-live="polite"></p>
+    <p class="form__status" id="breed-edit-status" role="status"></p>
     <section class="preview" id="breed-preview" aria-labelledby="preview-title" hidden>
       <h2 id="preview-title">Попередній перегляд змін</h2>
       <ul class="catalog__list preview__list" id="breed-preview-list"></ul>
