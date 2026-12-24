@@ -1,9 +1,17 @@
 // Чисті функції: отримують дані через параметри, повертають рядок,
 // не звертаються до DOM і не змінюють аргументів.
-// Адреса сторінки деталей: URL і searchParams кодують значення самі
-export function buildDetailsUrl(id, baseUrl) {
-    const url = new URL('details.html', baseUrl);
-    url.searchParams.set('id', id);
+import { DEBUG_PARAMS } from './config.js';
+// Адреса іншої сторінки сайту: URL і searchParams кодують значення самі
+export function buildPageUrl(page, params, currentUrl) {
+    const current = new URL(currentUrl);
+    const url = new URL(page, current);
+    for (const [name, value] of Object.entries(params))
+        url.searchParams.set(name, value);
+    for (const name of DEBUG_PARAMS) {
+        const value = current.searchParams.get(name);
+        if (value !== null)
+            url.searchParams.set(name, value);
+    }
     return url.href;
 }
 const priceFormat = new Intl.NumberFormat('uk-UA', {
@@ -55,8 +63,9 @@ export function formatYears(count) {
 export function formatFavorites(count) {
     return `У вибраному ${count} ${pluralize(count, BREED_FORMS)}`;
 }
-export function formatFound(count) {
-    return `Знайдено ${count} ${pluralize(count, BREED_FORMS)}`;
+export function formatFound(total, page, pages) {
+    const place = pages > 1 ? `, сторінка ${page} з ${pages}` : '';
+    return `Знайдено ${total} ${pluralize(total, BREED_FORMS)}${place}`;
 }
 // Параметр id з адреси: непорожній рядок розумної довжини або null
 export function parseIdParam(search) {

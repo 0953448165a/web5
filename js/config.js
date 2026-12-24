@@ -3,6 +3,8 @@
 // замінив би останній сегмент базової адреси
 export const API_BASE_URL = 'http://localhost:3000/';
 export const REQUEST_TIMEOUT_MS = 5000;
+// Параметри налагодження зберігаються під час переходів між сторінками
+export const DEBUG_PARAMS = ['source', 'delay', 'failureRate'];
 const LOCAL_HOSTS = ['localhost', '127.0.0.1'];
 // API — під час розробки, імітація — на GitHub Pages; ?source= має пріоритет
 export function readDataSource(url) {

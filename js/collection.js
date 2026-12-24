@@ -13,10 +13,6 @@ export function filterByQuery(items, query) {
     return items.filter((item) => normalize(item.title).includes(needle)
         || normalize(item.temperament).includes(needle));
 }
-// ---------- Фільтр за категорією ----------
-export function filterByCategory(items, category) {
-    return category === 'all' ? items : items.filter((item) => item.category === category);
-}
 // Колатор створюється один раз: функція порівняння викликається багато разів
 const collator = new Intl.Collator('uk-UA');
 const COMPARATORS = {
@@ -24,15 +20,16 @@ const COMPARATORS = {
     'weight-asc': (a, b) => a.weight - b.weight,
     'weight-desc': (a, b) => b.weight - a.weight,
     'lifespan-desc': (a, b) => b.lifespan - a.lifespan,
+    'lifespan-asc': (a, b) => a.lifespan - b.lifespan,
     // Дати 'YYYY-MM-DD' порівнюються як рядки: абетковий порядок = хронологічний
     'date-desc': (a, b) => b.addedAt.localeCompare(a.addedAt),
 };
-export function sortBreeds(items, sort) {
-    return items.toSorted(COMPARATORS[sort]);
-}
-// Категорія й сортування: пошук виконує сервіс даних
-export function refineItems(items, state) {
-    return sortBreeds(filterByCategory(items, state.category), state.sort);
+// Відбір і сортування для імітації; справжній API робить це на сервері
+export function applyQuery(items, query) {
+    return filterByQuery(items, query.query)
+        .filter((item) => query.category === 'all' || item.category === query.category)
+        .filter((item) => query.sizeGroup === 'all' || item.sizeGroup === query.sizeGroup)
+        .toSorted(COMPARATORS[query.sort]);
 }
 // Один прохід reduce. Для порожнього масиву — null замість NaN
 export function calculateStats(items) {
