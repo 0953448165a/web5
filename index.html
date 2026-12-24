@@ -30,7 +30,7 @@
     <h1>Каталог порід</h1>
     <p>Оберіть породу за розміром, вагою та характером. Поради власників — на сторінці породи.</p>
     <section aria-labelledby="catalog-title">
-      <h2 id="catalog-title">Породи</h2>
+      <h2 id="catalog-title" tabindex="-1">Породи</h2>
       <form class="filters" id="catalog-filters" action="index.html" method="get" aria-label="Фільтри каталогу">
         <div class="filters__row filters__search">
           <label class="form__label form__label--inline" for="filter-query">Пошук</label>
@@ -68,14 +68,34 @@
         </div>
       </form>
       <p class="catalog__status" id="catalog-status" role="status"></p>
+      <noscript>
+        <p class="catalog__empty">Каталог формується засобами JavaScript. Увімкніть JavaScript у браузері, щоб побачити породи.</p>
+      </noscript>
+      <div class="catalog__empty" id="catalog-empty" hidden>
+        <p id="catalog-empty-text"></p>
+        <button class="button" type="reset" form="catalog-filters">Скинути фільтри</button>
+      </div>
+      <div class="alert" id="catalog-error" role="alert" hidden>
+        <p id="catalog-error-text"></p>
+        <button class="button" id="catalog-retry" type="button">Спробувати ще раз</button>
+      </div>
+      <ul class="catalog__list" id="catalog-list"></ul>
+      <template id="skeleton-template">
+        <li class="catalog__item" aria-hidden="true">
+          <div class="card skeleton">
+            <div class="skeleton__block skeleton__block--image"></div>
+            <div class="skeleton__block skeleton__block--title"></div>
+            <div class="skeleton__block skeleton__block--badges"></div>
+            <div class="skeleton__block skeleton__block--text"></div>
+            <div class="skeleton__block skeleton__block--facts"></div>
+            <div class="skeleton__block skeleton__block--actions"></div>
+          </div>
+        </li>
+      </template>
       <section class="stats" aria-labelledby="stats-title">
         <h3 class="stats__title" id="stats-title">Статистика відібраних порід</h3>
         <dl class="stats__list" id="catalog-stats"></dl>
       </section>
-      <noscript>
-        <p class="catalog__empty">Каталог формується засобами JavaScript. Увімкніть JavaScript у браузері, щоб побачити породи.</p>
-      </noscript>
-      <ul class="catalog__list" id="catalog-list"></ul>
       <template id="card-template">
         <li class="catalog__item">
           <article class="card">

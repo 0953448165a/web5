@@ -1,5 +1,6 @@
 // Панель статистики відібраних позицій: список визначень <dl>.
 
+import { CATEGORIES } from './types/breed.js';
 import type { Breed } from './types/breed.js';
 import { calculateStats, countByCategory, countBySizeGroup } from './collection.js';
 import { BREED_FORMS, CATEGORY_LABELS, SIZE_LABELS, formatAverageWeight, formatWeight, pluralize } from './format.js';
@@ -19,7 +20,7 @@ function describeBreed(breed: Breed | null): string {
 }
 
 function createCountList<K extends string>(
-  counts: readonly (readonly [K, number])[],
+  counts: readonly (readonly [K, number | string])[],
   labels: Readonly<Record<K, string>>,
 ): HTMLUListElement {
   const list = document.createElement('ul');
@@ -32,7 +33,19 @@ function createCountList<K extends string>(
   return list;
 }
 
-export function renderStats(container: HTMLElement, items: readonly Breed[]): void {
+const PENDING = '…';
+
+// null — дані ще не отримано: ті самі рядки із заповнювачем, тож
+// панель не змінює розміру, коли каталог завантажиться
+export function renderStats(container: HTMLElement, items: readonly Breed[] | null): void {
+  if (items === null) {
+    container.replaceChildren(
+      ...['Порід відібрано', 'Середня вага', 'Найлегша', 'Найважча', 'Гіпоалергенних'].map((term) => createPair(term, PENDING)),
+      createPair('За розмірними групами', createCountList([['small', PENDING], ['medium', PENDING], ['large', PENDING]], SIZE_LABELS)),
+      createPair('За категоріями', createCountList(CATEGORIES.map((key) => [key, PENDING] as const), CATEGORY_LABELS)),
+    );
+    return;
+  }
   const stats = calculateStats(items);
   container.replaceChildren(
     createPair('Порід відібрано', `${stats.count} ${pluralize(stats.count, BREED_FORMS)}`),
