@@ -33,6 +33,7 @@
         <li aria-current="page" id="breadcrumb-current">Порода</li>
       </ol>
     </nav>
+    <p class="catalog__status" id="details-status" role="status"></p>
     <div class="details" id="details-root">
       <noscript>
         <p>Сторінка деталей формується засобами JavaScript. Увімкніть JavaScript у браузері або поверніться до <a href="index.html">каталогу</a>.</p>
@@ -46,6 +47,8 @@
             <li><a href="#specs-title">Характеристики</a></li>
             <li><a href="#about-title">Опис і характер</a></li>
             <li><a href="#stats-title">Самець і самиця</a></li>
+            <li><a href="#tips-title">Поради власників</a></li>
+            <li><a href="#related-title">Схожі породи</a></li>
             <li><a href="#review-title">Консультація</a></li>
           </ul>
         </nav>
@@ -78,9 +81,46 @@
             </table>
           </div>
         </section>
+        <section class="breed__tips" aria-labelledby="tips-title">
+          <h2 id="tips-title">Поради власників</h2>
+          <div class="details__tips"></div>
+        </section>
+        <section class="breed__related" aria-labelledby="related-title">
+          <h2 id="related-title">Схожі породи</h2>
+          <ul class="catalog__list details__related"></ul>
+        </section>
       </div>
     </template>
-    <section class="consult" id="consult" aria-labelledby="review-title">
+    <template id="card-template">
+      <li class="catalog__item">
+        <article class="card">
+          <img class="card__image" src="images/dog.svg" alt="" width="400" height="300" loading="lazy">
+          <h3 class="card__title"></h3>
+          <p class="card__meta">
+            <span class="badge card__category"></span>
+            <span class="badge card__size"></span>
+          </p>
+          <p class="card__text"></p>
+          <ul class="card__facts">
+            <li class="card__price-item"><strong>Ціна:</strong> <data class="card__price" value="0"></data></li>
+            <li class="card__status"><strong>Середня вага:</strong> <data class="card__weight-value" value="0"></data></li>
+            <li class="card__status card__apartment"><strong>Для квартири:</strong> <span class="card__apartment-value"></span></li>
+            <li class="card__status card__hypoallergenic"><strong>Гіпоалергенна:</strong> <span class="card__hypoallergenic-value"></span></li>
+            <li class="card__status card__available"><strong>Молодняк:</strong> <span class="card__available-value"></span></li>
+            <li class="card__status card__added"><strong>Додано:</strong> <time class="card__date" datetime="2024-01-01"></time></li>
+          </ul>
+          <div class="card__actions">
+            <button class="button button--small button--ghost card__favorite" type="button" data-action="favorite" aria-pressed="false">У вибране</button>
+            <button class="button button--small button--ghost" type="button" data-action="toggle-description" aria-expanded="false" aria-controls="card-description">Показати опис</button>
+            <a class="card__more" href="details.html">Детальніше<span class="visually-hidden card__more-title"></span></a>
+          </div>
+          <div class="card__description" id="card-description" hidden>
+            <p class="card__description-text"></p>
+          </div>
+        </article>
+      </li>
+    </template>
+    <section class="consult" id="consult" aria-labelledby="review-title" hidden>
       <h2 id="review-title">Запит на консультацію</h2>
       <p>Залиште контакти та бажану дату консультації. Поля, позначені <span class="form__required-mark">*</span>, обов’язкові.</p>
       <div class="error-summary" id="review-summary" tabindex="-1" hidden></div>
