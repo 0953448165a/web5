@@ -661,6 +661,9 @@
     outline: 3px solid var(--color-focus);
     outline-offset: 2px;
   }
+  .catalog__list[aria-busy=true]:empty {
+    min-block-size: 100vh;
+  }
   .catalog__list {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
